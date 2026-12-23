@@ -1,0 +1,14 @@
+diff --git a/src/storage.js b/src/storage.js
+index c2f0588..75cf5b9 100644
+--- a/src/storage.js
++++ b/src/storage.js
+@@ -6,7 +6,8 @@ export function createStorage(backend) {
+     save(tasks) {
+       const serialisable = tasks.map((task) => ({
+         id: task.id,
+-        title: task.title
++        title: task.title,
++        completed: task.completed
+       }));
+       backend.setItem(STORAGE_KEY, JSON.stringify(serialisable));
+     },

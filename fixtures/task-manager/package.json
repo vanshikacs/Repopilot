@@ -1,0 +1,11 @@
+{
+  "name": "task-manager-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tiny task manager used as RepoPilot's demo fixture. Contains one documented bug.",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test"
+  }
+}

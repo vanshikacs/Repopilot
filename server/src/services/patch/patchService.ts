@@ -1,0 +1,195 @@
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import type { Config } from '../../config.js';
+import { AppError } from '../../lib/errors.js';
+import { PatchModelSchema } from '../../schemas/index.js';
+import type { Snapshot } from '../../types.js';
+import type { AiContext } from '../ai/tasks.js';
+import { renderEvidence, repoHeader, SAFETY_PREAMBLE } from '../ai/prompts.js';
+import { runStructured, type AiMeta } from '../ai/structured.js';
+import type { DiagnosisRecord } from '../diagnosis/diagnose.js';
+import { validateUnifiedDiff, type DiffValidation, type PatchFile } from './diff.js';
+
+export interface PatchRecord {
+  id: string;
+  origin: 'ai' | 'reference';
+  originLabel: string;
+  createdAt: string;
+  diagnosisId?: string;
+  summary: string;
+  rootCauseHypothesis: string;
+  changes: Array<{ path: string; description: string }>;
+  diff: string;
+  files: PatchFile[];
+  additions: number;
+  deletions: number;
+  whyItMightWork: string;
+  testsToRun: string[];
+  regressions: string[];
+  validation: DiffValidation;
+  hunkHeadersNormalised: boolean;
+  /** A patch is only ever a proposal. It is never applied to the repository by RepoPilot. */
+  status: 'proposed';
+  aiMeta?: AiMeta;
+}
+
+/** Client-safe view: file contents are omitted. */
+export function toPatchView(p: PatchRecord) {
+  const strip = ({ newContent: _omit, ...rest }: PatchFile) => rest;
+  return { ...p, files: p.files.map(strip), validation: { ...p.validation, files: p.validation.files.map(strip) } };
+}
+
+/**
+ * Models frequently get the line counts in hunk headers wrong, and often drop the leading space on blank
+ * context lines. Recompute the counts from the hunk body. This only fixes bookkeeping; every hunk must still
+ * match the real file contents exactly (validateUnifiedDiff applies it with zero fuzz).
+ */
+export function normaliseHunkHeaders(diff: string): { diff: string; changed: boolean } {
+  const lines = diff.replace(/\r\n/g, '\n').split('\n');
+  const out: string[] = [];
+  let changed = false;
+  for (let i = 0; i < lines.length; i++) {
+    const header = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$/.exec(lines[i]!);
+    if (!header) {
+      out.push(lines[i]!);
+      continue;
+    }
+    let j = i + 1;
+    const body: string[] = [];
+    while (j < lines.length && !/^(@@ |diff --git |--- |\+\+\+ |Index: )/.test(lines[j]!)) {
+      body.push(lines[j]!);
+      j++;
+    }
+    while (body.length && body[body.length - 1] === '') body.pop(); // trailing blank lines are not part of the hunk
+    let oldCount = 0;
+    let newCount = 0;
+    const fixed = body.map((l) => {
+      if (l === '') {
+        oldCount++;
+        newCount++;
+        return ' ';
+      }
+      const c = l[0];
+      if (c === '-') oldCount++;
+      else if (c === '+') newCount++;
+      else if (c === '\\') return l; // "\ No newline at end of file"
+      else {
+        oldCount++;
+        newCount++;
+      }
+      return l;
+    });
+    const rebuilt = `@@ -${header[1]},${oldCount} +${header[2]},${newCount} @@${header[3] ?? ''}`;
+    if (rebuilt !== lines[i] || fixed.some((l, k) => l !== body[k])) changed = true;
+    out.push(rebuilt, ...fixed);
+    i = j - 1;
+  }
+  const text = out.join('\n');
+  return { diff: text.endsWith('\n') ? text : `${text}\n`, changed };
+}
+
+const REFERENCE_EXPLANATION = {
+  summary: 'Persist the completed flag when saving tasks',
+  rootCauseHypothesis:
+    "storage.save() builds the object it writes from only id and title, so the completed flag is dropped on every save; storage.load() then reads completed as missing (false) after a reload.",
+  whyItMightWork: 'Writing the completed field alongside id and title lets load() read the same value back after a reload.',
+  testsToRun: ['npm test  (specifically tests/persistence.test.js)'],
+  regressions: ['Previously saved data without a completed field still loads as incomplete because load() coerces it with Boolean().']
+};
+
+export async function referencePatch(snapshot: Snapshot, config: Config): Promise<PatchRecord> {
+  if (snapshot.source !== 'fixture') {
+    throw new AppError('REFERENCE_PATCH_UNAVAILABLE', 'The reference patch only exists for the bundled demo fixture.', { hint: 'Use AI patch generation for live repositories.' });
+  }
+  let text: string;
+  try {
+    text = await readFile(config.referencePatchPath, 'utf8');
+  } catch {
+    throw new AppError('REFERENCE_PATCH_UNAVAILABLE', 'The reference patch file for the demo fixture is missing from this installation.');
+  }
+  const validation = validateUnifiedDiff(text, snapshot, config.limits);
+  if (!validation.ok) throw new AppError('PATCH_INVALID', 'The shipped reference patch no longer applies to the fixture.', { details: { problems: validation.problems } });
+  return {
+    id: randomUUID(),
+    origin: 'reference',
+    originLabel: 'Reference patch shipped with the demo fixture — written by the fixture author, NOT generated by AI',
+    createdAt: new Date().toISOString(),
+    ...REFERENCE_EXPLANATION,
+    changes: validation.files.map((f) => ({ path: f.path, description: 'Include the completed field in the object that is saved.' })),
+    diff: text,
+    files: validation.files,
+    additions: validation.additions,
+    deletions: validation.deletions,
+    validation,
+    hunkHeadersNormalised: false,
+    status: 'proposed'
+  };
+}
+
+const DIFF_RULES = `Output a unified diff in the "diff" field that git apply would accept:
+- Start each file with "--- a/<path>" and "+++ b/<path>" using the exact paths from the evidence.
+- Use "@@ -start,count +start,count @@" hunk headers with 3 lines of unchanged context where possible.
+- Every hunk line begins with " " (context), "-" (removed) or "+" (added). Copy context lines EXACTLY from the evidence. The evidence is prefixed with "N| " line numbers: do NOT include those prefixes in the diff.
+- Make the smallest change that addresses the diagnosed cause. Do not reformat or touch unrelated code. Do not delete or rename files.`;
+
+export async function aiPatch(ctx: AiContext, snapshot: Snapshot, diagnosis: DiagnosisRecord): Promise<PatchRecord> {
+  const wanted = [...new Set([...diagnosis.candidates.flatMap((c) => c.files), ...diagnosis.retrieved.map((r) => r.path)])].filter((p) => snapshot.files[p] && snapshot.files[p]!.kind !== 'doc').slice(0, 4);
+  if (wanted.length === 0) throw new AppError('PATCH_INVALID', 'No source files were identified to patch.', { hint: 'Run the diagnosis again with more detail about the problem.' });
+  const evidence = renderEvidence(
+    wanted.map((p) => ({ path: p, startLine: 1, endLine: snapshot.files[p]!.lineCount, text: snapshot.files[p]!.content })),
+    ctx.config.limits.maxContextChars
+  );
+  const top = diagnosis.candidates[0];
+  const base = `${repoHeader(snapshot)}
+
+Reported problem: ${diagnosis.report.description}
+${diagnosis.report.expected ? `Expected: ${diagnosis.report.expected}\n` : ''}Leading hypothesis (from an earlier analysis step, may be wrong): ${top?.summary ?? 'none'}
+
+Files:
+${evidence.text}
+
+Propose a MINIMAL patch. ${DIFF_RULES}
+Reply with JSON of this shape:
+{"summary": string, "rootCauseHypothesis": string, "changes": [{"path": string, "description": string}], "diff": string, "whyItMightWork": string, "testsToRun": [string], "regressions": [string]}`;
+
+  let problems: string[] = [];
+  let lastDiff = '';
+  let lastMeta: AiMeta | undefined;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const user = problems.length ? `${base}\n\nYour previous diff was rejected by validation:\n- ${problems.join('\n- ')}\nProduce a corrected patch.` : base;
+    const { data, meta } = await runStructured({ ai: ctx.ai, system: SAFETY_PREAMBLE, user, schema: PatchModelSchema, maxTokens: ctx.config.groq.maxOutputTokens, maxAttempts: 2 });
+    lastMeta = meta;
+    const normalised = normaliseHunkHeaders(data.diff);
+    lastDiff = normalised.diff;
+    const validation = validateUnifiedDiff(normalised.diff, snapshot, ctx.config.limits);
+    if (validation.ok) {
+      return {
+        id: randomUUID(),
+        origin: 'ai',
+        originLabel: `Generated by AI (${meta.model}). A proposal only: review it before using it.`,
+        createdAt: new Date().toISOString(),
+        diagnosisId: diagnosis.id,
+        summary: data.summary,
+        rootCauseHypothesis: data.rootCauseHypothesis,
+        changes: data.changes,
+        diff: normalised.diff,
+        files: validation.files,
+        additions: validation.additions,
+        deletions: validation.deletions,
+        whyItMightWork: data.whyItMightWork,
+        testsToRun: data.testsToRun,
+        regressions: data.regressions,
+        validation,
+        hunkHeadersNormalised: normalised.changed,
+        status: 'proposed',
+        aiMeta: meta
+      };
+    }
+    problems = validation.problems;
+  }
+  void lastMeta;
+  throw new AppError('PATCH_INVALID', 'The generated patch was rejected by validation.', {
+    hint: 'The patch was not usable, so nothing was proposed. Try again or refine the problem description.',
+    details: { problems, rejectedDiff: lastDiff.slice(0, 20_000) }
+  });
+}
