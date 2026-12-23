@@ -20,9 +20,9 @@ export interface AiContext {
   config: Config;
 }
 
-/** A claim can only be "confirmed" if at least one of its references is verified against the snapshot. */
+/** A valid citation locates text. Model interpretation is still an inference. */
 export function enforceBasis(basis: EvidenceBasis, refs: Reference[]): EvidenceBasis {
-  if (basis === 'confirmed' && !refs.some((r) => r.verified)) return 'unverified';
+  if (basis === 'confirmed') return refs.some((r) => r.verified) ? 'inferred' : 'unverified';
   return basis;
 }
 

@@ -27,7 +27,7 @@ import { runEvaluation } from '../services/evaluation/evaluate.js';
 import { FIXTURE_NAME, FIXTURE_OWNER } from '../services/github/fixtureProvider.js';
 import { aiPatch, referencePatch, toPatchView } from '../services/patch/patchService.js';
 import { reproduceBaseline } from '../services/verification/reproduce.js';
-import { verifyPatch } from '../services/verification/verify.js';
+import { contentBinding, verifyPatch } from '../services/verification/verify.js';
 import type { Workspace } from '../store.js';
 
 export const API_VERSION = '0.1.0';
@@ -328,11 +328,14 @@ export function createApiRouter(deps: AppDeps): Router {
       let patch = body.patchId ? ws.patches.get(body.patchId) : [...ws.patches.values()].at(-1);
       if (body.patchId && !patch) throw new AppError('PATCH_NOT_FOUND', 'That patch was not found in this analysis.');
       if (body.kind === 'issue' && !body.patchId) patch = undefined; // an issue does not need a patch unless one is named
+      const binding = patch ? contentBinding(ws.snapshot, patch) : undefined;
       const verification = body.verificationId
         ? ws.verifications.get(body.verificationId)
         : patch
-          ? [...ws.verifications.values()].filter((v) => v.patchId === patch!.id).at(-1)
+          ? [...ws.verifications.values()].filter((v) => v.patchId === patch!.id && v.contentBinding === binding).at(-1)
           : undefined;
+      if (verification && verification.patchId !== patch?.id) throw new AppError('INVALID_REQUEST', 'Verification belongs to a different patch.');
+      if (verification && verification.contentBinding !== binding) throw new AppError('INVALID_REQUEST', 'Verification refers to different snapshot or patch contents.');
       if (body.verificationId && !verification) throw new AppError('INVALID_REQUEST', 'That verification result was not found in this analysis.');
       const diagnosisRecord = (patch?.diagnosisId ? ws.diagnoses.get(patch.diagnosisId) : undefined) ?? [...ws.diagnoses.values()].at(-1);
 

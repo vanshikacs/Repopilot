@@ -34,14 +34,14 @@ export function VerificationPanel() {
                 <p className="text-sm text-muted">Real run of <code>{v.execution.baseline.command.split('  (')[0]}</code> in a throwaway temp directory. Trust basis: {v.execution.trust}.</p>
                 <RunSummary run={v.execution.baseline} title="Before the patch" />
                 <RunSummary run={v.execution.patched} title="After the patch" />
-                {v.execution.fixDemonstrated && <p className="font-medium text-ok">✓ The previously failing test now passes.</p>}
+                {v.execution.fixDemonstrated && <p className="font-medium text-ok">✓ The bundled suite went from failing to passing.</p>}
               </div>
             ) : <p><span className="font-medium">Tests were not run.</span> {v.execution.reason ?? 'Execution was unavailable.'}</p>}
           </Card>
 
           <Card title="Test plan to run yourself">
             {v.testPlan.commands.length ? <ul className="space-y-1">{v.testPlan.commands.map((c) => <li key={c}><code className="rounded bg-raised px-1">{c}</code></li>)}</ul> : <p className="text-muted">No standard test command was detected.</p>}
-            {v.testPlan.relatedTests.length > 0 && <p className="mt-2 text-sm text-muted">Tests that import the changed files: {v.testPlan.relatedTests.join(', ')}</p>}
+            {v.testPlan.relatedTests.length > 0 && <p className="mt-2 text-sm text-muted">Potentially related tests (heuristic): {v.testPlan.relatedTests.join(', ')}</p>}
             {v.testPlan.notes.map((n) => <p key={n} className="mt-1 text-xs text-muted">{n}</p>)}
           </Card>
 

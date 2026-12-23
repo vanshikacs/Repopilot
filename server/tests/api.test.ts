@@ -157,7 +157,7 @@ describe('analyze: AI narrative', () => {
     const res = await analyzeDemo(app).expect(201);
     expect(res.body.narrative.status).toBe('used');
     const [real, fake] = res.body.narrative.data.claims;
-    expect(real).toMatchObject({ basis: 'confirmed' });
+    expect(real).toMatchObject({ basis: 'inferred' });
     expect(real.refs[0].verified).toBe(true);
     expect(fake.refs[0].verified).toBe(false);
     expect(fake.basis).toBe('unverified');
@@ -259,7 +259,7 @@ describe('Ask the Repo', () => {
     ai.push(json({ answer: 'It is saved in save().', basis: 'confirmed', references: [{ path: 'src/storage.js', startLine: 5, endLine: 12 }, { path: 'src/invented.js', startLine: 3 }], insufficientEvidence: false, suggestedNext: [] }), json({ answer: 'x', basis: 'confirmed', references: [{ path: 'src/invented.js', startLine: 3 }] }));
     const a = await request(app).post(`/api/repositories/${id}/chat`).send({ question: 'Where is the completed flag saved to storage?' }).expect(200);
     expect(a.body.ai.state).toBe('used');
-    expect(a.body.answer.basis).toBe('confirmed');
+    expect(a.body.answer.basis).toBe('inferred');
     expect(a.body.answer.references.map((r: { verified: boolean }) => r.verified)).toEqual([true, false]);
     const b = await request(app).post(`/api/repositories/${id}/chat`).send({ question: 'Where is the completed flag saved to storage?' }).expect(200);
     expect(b.body.answer.basis).toBe('unverified'); // only fabricated citations → cannot be "confirmed"
@@ -319,9 +319,11 @@ describe('Diagnose → Patch → Verify → Contribute (demo fixture)', () => {
     expect(res.body.mode).toBe('heuristic');
     expect(res.body.aiStatus.state).toBe('not_configured');
     expect(res.body.reproduction.available).toBe(true);
-    expect(res.body.reproduction.run.tests).toEqual({ total: 9, pass: 8, fail: 1 });
-    expect(res.body.observedFacts.join(' ')).toMatch(/8\/9 passed, 1 failed/);
-    expect(res.body.observedFacts.join(' ')).toMatch(/tests\/persistence\.test\.js:18/);
+    const {total}=res.body.reproduction.run.tests;
+    expect(total).toBeGreaterThan(1);
+    expect(res.body.reproduction.run.tests).toEqual({total, pass:total-1, fail:1});
+    expect(res.body.observedFacts.join(' ')).toContain(`${total-1}/${total} passed, 1 failed`);
+    expect(res.body.observedFacts.join(' ')).toMatch(/tests\/persistence\.test\.js:19/);
     expect(res.body.observedFacts.join(' ')).not.toMatch(/repopilot-run-/);
     expect(res.body.candidates.every((c: { confidence: string }) => c.confidence === 'low')).toBe(true); // keyword leads are never "high"
     expect(res.body.candidates.map((c: { files: string[] }) => c.files[0])).toContain('src/storage.js');
@@ -342,7 +344,7 @@ describe('Diagnose → Patch → Verify → Contribute (demo fixture)', () => {
     expect(res.body.mode).toBe('ai');
     expect(res.body.aiStatus).toMatchObject({ state: 'used', model: 'mock-model' });
     const [first, second] = res.body.candidates;
-    expect(first.confidence).toBe('high'); // has one verified citation
+    expect(first.confidence).toBe('medium'); // a valid location alone cannot confirm a diagnosis
     expect(first.files).toEqual(['src/storage.js']); // fabricated file dropped
     expect(first.evidence.map((e: { ref: { verified: boolean } }) => e.ref.verified)).toEqual([true, false]);
     expect(second.confidence).toBe('low'); // only fabricated citations
@@ -387,12 +389,14 @@ describe('Diagnose → Patch → Verify → Contribute (demo fixture)', () => {
     expect(JSON.stringify(patch)).not.toContain('newContent');
     const ver = (await request(app).post(`/api/repositories/${id}/verify`).send({ patchId: patch.id, execute: true }).expect(201)).body;
     expect(ver.status).toBe('tests_passed');
-    expect(ver.execution.baseline.tests).toEqual({ total: 9, pass: 8, fail: 1 });
-    expect(ver.execution.patched.tests).toEqual({ total: 9, pass: 9, fail: 0 });
+    const {total}=ver.execution.baseline.tests;
+    expect(total).toBeGreaterThan(1);
+    expect(ver.execution.baseline.tests).toEqual({total,pass:total-1,fail:1});
+    expect(ver.execution.patched.tests).toEqual({total,pass:total,fail:0});
     const pr = (await request(app).post(`/api/repositories/${id}/contribution-draft`).send({ kind: 'pull_request' }).expect(201)).body;
     expect(pr.verificationLabel).toBe('Tests passed (executed)');
-    expect(pr.body).toMatch(/Before the patch: 8\/9 passing, 1 failing/);
-    expect(pr.body).toMatch(/After the patch: 9\/9 passing/);
+    expect(pr.body).toContain(`Before the patch: ${total-1}/${total} passing, 1 failing`);
+    expect(pr.body).toContain(`After the patch: ${total}/${total} passing`);
     const issue = (await request(app).post(`/api/repositories/${id}/contribution-draft`).send({ kind: 'issue' }).expect(201)).body;
     expect(issue.body).toMatch(/## Expected behavior/);
     expect(issue.body).toMatch(/## Actual behavior/);

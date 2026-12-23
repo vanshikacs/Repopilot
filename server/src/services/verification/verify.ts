@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { Config } from '../../config.js';
 import { basename } from '../../lib/paths.js';
 import type { Snapshot } from '../../types.js';
@@ -30,6 +30,7 @@ export interface ExecutionInfo {
 export interface VerificationResult {
   id: string;
   patchId: string;
+  contentBinding?: string;
   status: VerificationStatus;
   staticChecks: StaticCheck[];
   testPlan: { commands: string[]; relatedTests: string[]; notes: string[] };
@@ -98,6 +99,12 @@ export interface VerifyDeps {
   runner: TestRunner;
 }
 
+/** Bind the observed snapshot and proposed file contents even if an in-memory record is replaced. */
+export function contentBinding(snapshot: Snapshot, patch: PatchRecord): string {
+  const files=Object.keys(snapshot.files).sort().map(path=>[path,snapshot.files[path]!.content]);
+  return createHash('sha256').update(JSON.stringify([snapshot.cacheKey,snapshot.commitSha,files,patch.id,patch.diff,patch.files.map(f=>[f.path,f.newContent])])).digest('hex');
+}
+
 export async function verifyPatch(snapshot: Snapshot, patch: PatchRecord, execute: boolean, deps: VerifyDeps): Promise<VerificationResult> {
   const staticChecks: StaticCheck[] = patch.validation.checks.map((c) => ({ id: c.id, label: c.label, status: c.status, detail: c.detail }));
   const changed = patch.files.map((f) => f.path);
@@ -151,7 +158,7 @@ export async function verifyPatch(snapshot: Snapshot, patch: PatchRecord, execut
   }
 
   if (execution.available && execution.baseline && execution.patched) {
-    execution.fixDemonstrated = execution.baseline.tests.fail > 0 && execution.patched.exitCode === 0 && execution.patched.tests.fail === 0 && execution.patched.tests.total > 0;
+    execution.fixDemonstrated = !execution.baseline.timedOut && execution.baseline.exitCode === 1 && execution.baseline.tests.fail > 0 && !execution.patched.timedOut && execution.patched.exitCode === 0 && execution.patched.tests.fail === 0 && execution.patched.tests.pass === execution.baseline.tests.total;
   }
 
   const status = deriveStatus(staticChecks, execution);
@@ -167,6 +174,7 @@ export async function verifyPatch(snapshot: Snapshot, patch: PatchRecord, execut
 
   return {
     id: randomUUID(),
+    contentBinding: contentBinding(snapshot, patch),
     patchId: patch.id,
     status,
     staticChecks,

@@ -1,6 +1,17 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
+const App = lazy(() => import('./App'));
+import Lookup from './Lookup';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    {location.pathname === '/workspace' ? (
+      <Suspense fallback={<p role="status">Loading workspace...</p>}>
+        <App />
+      </Suspense>
+    ) : (
+      <Lookup />
+    )}
+  </StrictMode>,
+);

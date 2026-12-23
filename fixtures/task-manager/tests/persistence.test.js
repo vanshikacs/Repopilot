@@ -9,13 +9,15 @@ test('completed state survives a reload (regression for persistence bug)', () =>
   const first = createApp(backend);
   const { id } = first.taskList.add('Buy milk');
   first.taskList.toggle(id);
+  first.taskList.add('Leave incomplete');
   assert.equal(first.taskList.list()[0].completed, true);
 
   // Simulate a page refresh: new app instance over the same backend.
   const second = createApp(backend);
   const reloaded = second.taskList.list();
-  assert.equal(reloaded.length, 1);
+  assert.equal(reloaded.length, 2);
   assert.equal(reloaded[0].completed, true, 'completed flag should persist across reloads');
+  assert.equal(reloaded[1].completed, false, 'each flag belongs to its own task');
   assert.match(second.render(), /checked/);
 });
 

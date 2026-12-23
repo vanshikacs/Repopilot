@@ -1,5 +1,33 @@
 # RepoPilot
 
+RepoPilot checks whether every caller still receives the right value after a backend lookup is batched. It runs a real DataLoader against two isolated versions of a fixture, compares each ordered result with an independent oracle, and counts backend reads against a cold-window budget.
+
+**Change only Bilal's payment. Whose result changes?** With both registrations pending, a positional join looks correct. After Bilal pays, the recorded request order is 101, 102 and the database return order is 102, 101. The wrong join still returns the expected IDs, two results, one paid registration and one backend read.
+
+| Measured adapter | Asha after | Bilal after | Behaviour | Calls per world / allowed | Combined |
+| --- | --- | --- | --- | --- | --- |
+| Positional batch | paid | pending | Fail | 1 / 1 | Fail |
+| Separate reads | pending | paid | Pass | 2 / 1 | Fail |
+| Keyed batch | pending | paid | Pass | 1 / 1 | Pass on this case |
+
+```sh
+npm ci
+npm run demo
+```
+
+Open the local URL printed by Vite and choose **Mark Bilal as paid**. No account, API key or running API server is needed. The desktop capture below shows a real execution.
+
+![Asha and Bilal's expected and observed registration statuses](docs/lookup.png)
+
+For CI, call the TypeScript library beside an existing loader or use the local binary. Supported inputs are deterministic independent keyed reads in one controlled window. The suite supplies the reference and declares which backend calls can be observed. A passing sample establishes only the checked behaviour and call budget.
+
+- [Integration, packaging, replay, architecture and one-minute walkthrough](docs/LOOKUPS.md)
+- [Evaluation method](evaluation/README.md) and [actual results](evaluation/results/SUMMARY.md)
+- [Verification report and acceptance checklist](docs/VERIFICATION.md)
+- [Original repository explorer and trusted task-manager demo](#repository-explorer)
+
+## Repository explorer
+
 An AI repository-onboarding and **verified-engineering** copilot. Flow: **Understand → Locate → Diagnose → Propose → Verify → Review → Contribute.**
 
 Paste a public GitHub repo (or load the bundled demo). RepoPilot retrieves real files, maps them, answers questions with citations that are checked against the real files, diagnoses a bug report, proposes a patch, and reports **only what was actually run**.
@@ -8,7 +36,7 @@ Paste a public GitHub repo (or load the bundled demo). RepoPilot retrieves real 
 - No fabricated results. Every verification state is one of: *not run*, *static checks only*, *tests passed (executed)*, *tests failed (executed)*, *could not be executed*.
 - Untrusted repository code is **never executed**. Only the byte-identical bundled fixture's tests run (see `docs/SECURITY.md`; this is not a sandbox).
 - Nothing is published automatically. Issue/PR drafts are text you copy.
-- Citations that don't match real files are marked *unverified* and never count as evidence; "confirmed" claims without a verified citation are downgraded.
+- Citations that don't match real files are marked *unverified* and never count as evidence; model claims with valid locations are labelled as inferences.
 - AI is optional. Without a key everything deterministic still works and AI sections say so.
 - Secrets live only in server env vars; the frontend bundle has none.
 
@@ -21,17 +49,17 @@ npm install
 cp server/.env.example server/.env        # optional: add GROQ_API_KEY + GROQ_MODEL, GITHUB_TOKEN
 npm run dev                                # API :8787, web :5173
 ```
-Open http://localhost:5173 → **Load demo workspace**. Windows PowerShell: `copy server\.env.example server\.env`.
+Open http://localhost:5173/workspace → **Load demo workspace**. Windows PowerShell: `copy server\.env.example server\.env`.
 
 ## Commands
 | Command | What it does |
 |---|---|
 | `npm run dev` | server (tsx watch) + web (Vite) |
-| `npm test` | server (201) + web (20) unit/integration tests |
+| `npm test` | checker, server and web unit/integration tests |
 | `npm run test:fixture` | the demo fixture's own tests (expect 8 pass, 1 fail until patched) |
-| `npm run typecheck` | both workspaces |
-| `npm run build` | `server/dist` + `web/dist` |
-| `npm run e2e` | Playwright against the real dev servers |
+| `npm run typecheck` | checker, server and web workspaces |
+| `npm run build` | `checker/dist`, `server/dist` and `web/dist` |
+| `npm run e2e` | Playwright against the production bundle and keyless local API |
 | `npm start -w server` | run built API (`node server/dist/index.js`) |
 
 ## Demo (about 3 minutes, no keys needed)

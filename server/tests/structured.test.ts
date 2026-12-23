@@ -61,7 +61,7 @@ describe('enforceBasis', () => {
   it('downgrades "confirmed" claims that have no verified reference', () => {
     expect(enforceBasis('confirmed', [{ path: 'a', verified: false }])).toBe('unverified');
     expect(enforceBasis('confirmed', [])).toBe('unverified');
-    expect(enforceBasis('confirmed', [{ path: 'a', verified: true }])).toBe('confirmed');
+    expect(enforceBasis('confirmed', [{ path: 'a', verified: true }])).toBe('inferred');
     expect(enforceBasis('inferred', [])).toBe('inferred');
   });
 });
