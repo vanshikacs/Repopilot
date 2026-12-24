@@ -19,7 +19,7 @@ const label = z.string().min(1).max(160);
 const trace = z.object({ input: caseSchema, worlds: z.array(worldSchema).min(1).max(2) }).strict();
 const environment = z
   .object({
-    engine: z.enum(['0.1.0', '0.1.1']),
+    engine: z.enum(['0.1.0', '0.1.1', '0.2.0']),
     dataloader: z.literal('2.2.3'),
     runtime: label,
     tree: z.literal('unknown'),
@@ -30,7 +30,7 @@ function environmentInfo() {
     typeof process === 'object' && typeof process.versions?.node === 'string'
       ? 'node ' + process.versions.node
       : 'browser';
-  return { engine: '0.1.1', dataloader: '2.2.3', runtime, tree: 'unknown' } as const;
+  return { engine: '0.2.0', dataloader: '2.2.3', runtime, tree: 'unknown' } as const;
 }
 const reportSchema = z
   .object({

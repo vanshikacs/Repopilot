@@ -11,8 +11,8 @@ import {
   report,
   encodeReport,
   shuffle,
-} from '@repopilot/check';
-import type { Case, Implementation, Key, Outcome, Report } from '@repopilot/check';
+} from '@vanshika22/repopilot-check';
+import type { Case, Implementation, Key, Outcome, Report } from '@vanshika22/repopilot-check';
 import './lookup.css';
 
 const names = new Map<Key, string>([
@@ -133,8 +133,15 @@ export default function Lookup() {
           <Layers />
           RepoPilot
         </a>
-        <a href="/workspace">
-          Repository explorer <ArrowRight size={15} />
+        <a
+          href={
+            import.meta.env.MODE === 'preview'
+              ? 'https://github.com/vanshikacs/Repopilot#readme'
+              : '/workspace'
+          }
+        >
+          {import.meta.env.MODE === 'preview' ? 'Source and local workspace' : 'Repository explorer'}{' '}
+          <ArrowRight size={15} />
         </a>
       </header>
       <main>
@@ -447,6 +454,15 @@ export default function Lookup() {
             />
           </label>
         </section>
+        {import.meta.env.MODE === 'preview' && (
+          <footer>
+            <a href="/historical-observation.json" download>
+              Download the France VAE observation
+            </a>
+            {' · '}
+            <a href="/licenses.txt">Licenses</a>
+          </footer>
+        )}
       </main>
     </div>
   );

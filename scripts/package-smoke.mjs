@@ -14,8 +14,12 @@ function run(args, cwd = dir, expected = 0) {
 }
 const packed = JSON.parse(run([npm, 'pack', '--json', '--pack-destination', dir], resolve('checker')))[0];
 assert(
-  packed.files.every((f) => /^(dist\/[^/]+\.(js|d\.ts)|package\.json|example\.ts|README\.md)$/.test(f.path)),
+  packed.files.every((f) =>
+    /^(dist\/[^/]+\.(js|d\.ts)|package\.json|example\.ts|README\.md|LICENSE)$/.test(f.path),
+  ),
 );
+assert(packed.files.some((file) => file.path === 'LICENSE'));
+assert.deepEqual(readFileSync(resolve('checker/LICENSE')), readFileSync(resolve('LICENSE')));
 assert(packed.files.some((f) => f.path === 'dist/cli.js'));
 writeFileSync(
   join(dir, 'package.json'),
@@ -35,7 +39,7 @@ run([
   'typescript@' + tsVersion,
   'dataloader@2.2.3',
 ]);
-const lib = join(dir, 'node_modules/@repopilot/check');
+const lib = join(dir, 'node_modules/@vanshika22/repopilot-check');
 copyFileSync(join(lib, 'example.ts'), join(dir, 'example.ts'));
 run([
   'node_modules/typescript/bin/tsc',
@@ -91,7 +95,7 @@ assert(!existsSync(join(dir, 'suite-loaded')));
 cli(['compare', 'separate', '--input', 'case file.json'], 1);
 writeFileSync(
   join(dir, 'trusted suite.mjs'),
-  "import {conference} from '@repopilot/check'; export default ()=>({...conference('keyed'),id:'SENTINEL_PRIVATE'});",
+  "import {conference} from '@vanshika22/repopilot-check'; export default ()=>({...conference('keyed'),id:'SENTINEL_PRIVATE'});",
 );
 assert(!cli(['run', 'custom', '--suite', 'trusted suite.mjs'], 0).includes('SENTINEL_PRIVATE'));
 assert(!cli(['run', 'custom', '--suite', 'trusted suite.mjs', '--json'], 0).includes('SENTINEL_PRIVATE'));

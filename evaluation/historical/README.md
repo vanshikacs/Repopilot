@@ -58,6 +58,8 @@ The [comparison implementation](experiment.mjs) shows the bookkeeping each tool 
 
 ## Applicability and release decision
 
+This section records the decision at the end of Olympus IV. The [current release ledger](../../docs/RELEASE.md) records the subsequent licensing decision and public deployment.
+
 Use this protocol for stable independent keyed reads with a known oracle, legal delivery permutations and an injectable backend. A rank, an authorization-context change, a cache management side effect or a changing database snapshot requires a different property. A partial trace can reveal excess calls but cannot establish a complete cost pass. Cases with missing rows, duplicates or chunking were outside this historical score. Those have synthetic SDK coverage.
 
 After scoring, we separately tested two callers requesting B and a caller requesting an absent ID. With caching enabled, duplicate B loads passed on both resolvers. With caching disabled, the parent returned one row for two occurrences and the SDK reported an execution error. An absent ID caused the same short-response error on the parent. The fixed resolver passed all three cases. Declaring partial instrumentation yielded inconclusive cost evidence, and declaring an unstable source yielded an invalid case on both revisions. These ten supplemental outcomes do not enter the detection or shrinking totals. [Inputs and results](evidence/edges.json)

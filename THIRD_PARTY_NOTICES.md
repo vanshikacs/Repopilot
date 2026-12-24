@@ -1,0 +1,7 @@
+# Source and distribution notices
+
+Copyright 2026 Vanshika Saxena for original RepoPilot material. The root and SDK include the official [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt). Dependencies retain their own licenses.
+
+The two resolver bodies in [the historical extraction](evaluation/historical/upstream/resolver.mjs) come from France VAE's TypeScript feasibility loader. The extraction removes type annotations and GraphQL registration and injects the bulk read. The historical trees contain the same root Apache-2.0 license blob, `261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64`. That blob is preserved alongside the extraction. Neither tree listed a NOTICE file. The loader source has no separate copyright header. Alexandre Garbe authored the ordering fix. [Parent source](https://github.com/betagouv/reva/blob/ce63fd09eff5c87e4a1742ffda3d1ad4d802013f/packages/reva-api/infra/graphql/feasibility/feasibility.loaders.ts) · [Fixed source](https://github.com/betagouv/reva/blob/d3873974989da99649c86297d9ffea64a5b72b62/packages/reva-api/infra/graphql/feasibility/feasibility.loaders.ts) · [Preserved license](evaluation/historical/upstream/LICENSE)
+
+The SDK archive ships RepoPilot's compiled modules, declarations, example, README and license. npm resolves DataLoader and Zod separately. The historical extraction stays in the repository. The static preview distributes dependency notices in `/licenses.txt`, alongside compiled browser assets.

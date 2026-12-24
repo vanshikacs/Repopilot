@@ -1,11 +1,15 @@
-# @repopilot/check
+# @vanshika22/repopilot-check
 
 Check independent keyed reads using a real DataLoader, an injected backend and a separate oracle. One controlled intervention changes a single row. The trace records which caller results changed and how many backend calls each world made.
 
-The package is built and distributed locally from the RepoPilot checkout. Install its tarball into an ESM project. The included `example.ts` wraps a stock lookup and runs ordinary test assertions using only public imports.
+Install in an ESM project on Node 20.11 or later. The source checkout also supports installing the archive produced by `npm run package:smoke`. The included `example.ts` wraps a stock lookup and uses only public imports.
+
+```sh
+npm install @vanshika22/repopilot-check@0.2.0
+```
 
 ```ts
-import { assertChecked, check, conference } from '@repopilot/check';
+import { assertChecked, check, conference } from '@vanshika22/repopilot-check';
 
 const result = await check(conference('keyed'), { seed: 42, count: 12 });
 assertChecked(result);

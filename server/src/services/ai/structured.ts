@@ -1,4 +1,4 @@
-import type { ZodType, ZodTypeDef } from 'zod';
+import type { ZodType } from 'zod';
 import { AppError } from '../../lib/errors.js';
 import type { AIProvider } from './provider.js';
 
@@ -52,7 +52,7 @@ export interface StructuredOptions<T> {
   ai: AIProvider;
   system: string;
   user: string;
-  schema: ZodType<T, ZodTypeDef, unknown>;
+  schema: ZodType<T>;
   maxTokens: number;
   /** Total attempts including the first. Only malformed/invalid output and transient provider errors are retried. */
   maxAttempts?: number;

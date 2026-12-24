@@ -2,6 +2,10 @@
 
 RepoPilot checks whether every caller still receives the right value after a backend lookup is batched. It runs a real DataLoader against two isolated versions of a fixture, compares each ordered result with an independent oracle, and counts backend reads against a cold-window budget.
 
+**[Open the live technical preview](https://repopilot-preview.vercel.app)** and select **Mark Bilal as paid**. Use **Compare implementations** to see which change restores the values and which also meets the read budget. The public site runs in your browser. The repository explorer and backend run locally.
+
+For the SDK and CLI, build the 0.2.0 tarball with `npm ci` and `npm run package:smoke`, then install that archive into your ESM project. Public npm distribution is pending account and namespace verification. [Tested consumer instructions](docs/LOOKUPS.md)
+
 In an isolated extraction of a historical France VAE resolver, RepoPilot and fast-check both found the swapped candidacies and accepted the upstream fix. A single reversed-order example also caught the bug. The case study includes the original and reduced witness, the read counts and a replay against the fixed resolver. [Historical validation and reproduction](evaluation/historical/README.md)
 
 **Change only Bilal's payment. Whose result changes?** With both registrations pending, a positional join looks correct. After Bilal pays, the recorded request order is 101, 102 and the database return order is 102, 101. The wrong join still returns the expected IDs, two results, one paid registration and one backend read.
@@ -27,6 +31,9 @@ For CI, call the TypeScript library beside an existing loader or use the local b
 - [Evaluation method](evaluation/README.md) and [actual results](evaluation/results/SUMMARY.md)
 - [Independent release audit and acceptance gates](docs/AUDIT.md) · [Historical verification](docs/VERIFICATION.md)
 - [Original repository explorer and trusted task-manager demo](#repository-explorer)
+- [Release status and maintainer instructions](docs/RELEASE.md)
+
+Original RepoPilot code is distributed under Apache-2.0. The historical extraction and dependencies retain their applicable notices. [License](LICENSE) · [Attribution](THIRD_PARTY_NOTICES.md)
 
 ## Repository explorer
 

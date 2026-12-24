@@ -1,5 +1,5 @@
 import DataLoader from 'dataloader';
-import { missing, outcome } from '@repopilot/check';
+import { missing, outcome } from '@vanshika22/repopilot-check';
 
 // Standalone ESM consumer. No source-relative or workspace imports.
 export default function rackSuite(adapter) {
