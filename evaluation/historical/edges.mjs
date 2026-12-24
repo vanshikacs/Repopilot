@@ -1,7 +1,7 @@
 // Supplemental probes, kept outside the frozen comparison.
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
-import { check } from '@repopilot/check';
+import { check } from '@vanshika22/repopilot-check';
 import suite, { keys } from './candidacy.mjs';
 
 const probes = [

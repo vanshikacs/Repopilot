@@ -11,8 +11,8 @@ import {
   report,
   encodeReport,
   shuffle,
-} from '@repopilot/check';
-import type { Case, Implementation, Key, Outcome, Report } from '@repopilot/check';
+} from '@vanshika22/repopilot-check';
+import type { Case, Implementation, Key, Outcome, Report } from '@vanshika22/repopilot-check';
 import './lookup.css';
 
 const names = new Map<Key, string>([

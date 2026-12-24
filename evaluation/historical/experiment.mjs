@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { writeFileSync } from 'node:fs';
 import DataLoader from 'dataloader';
 import fc from 'fast-check';
-import { example, investigate } from '@repopilot/check';
+import { example, investigate } from '@vanshika22/repopilot-check';
 import suite, { keys } from './candidacy.mjs';
 
 // Keep the target in every generated request, including during shrinking.

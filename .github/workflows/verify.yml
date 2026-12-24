@@ -28,4 +28,5 @@ jobs:
           git diff --exit-code -- evidence/results.json evidence/reduction.json evidence/edges.json
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+      - run: npm run build:preview
       - run: git diff --check

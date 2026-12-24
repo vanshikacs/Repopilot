@@ -29,15 +29,21 @@ try {
     CheckExit 0
     node edges.mjs
     CheckExit 0
-    $cli = 'node_modules/@repopilot/check/dist/cli.js'
+    $cli = 'node_modules/@vanshika22/repopilot-check/dist/cli.js'
     node $cli run parent --suite candidacy.mjs --large --private --save evidence/witness.json
     CheckExit 1
     node $cli replay parent --suite candidacy.mjs --input evidence/witness.json --report evidence/observation.json
     CheckExit 1
     node $cli compare corrected --suite candidacy.mjs --input evidence/witness.json --report evidence/comparison.json
     CheckExit 0
-    node $cli replay corrected --suite candidacy.mjs --input evidence/witness.json
-    CheckExit 2
+    # Windows PowerShell can promote redirected native stderr to a terminating
+    # error. This negative control deliberately writes a diagnostic to stderr.
+    $savedPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        node $cli replay corrected --suite candidacy.mjs --input evidence/witness.json
+        CheckExit 2
+    } finally { $ErrorActionPreference = $savedPreference }
     Copy-Item evidence/*.json "$source/evidence"
     Write-Output "Installed consumer and tarball retained in $consumer"
 } finally { Pop-Location }

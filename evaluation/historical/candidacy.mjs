@@ -1,5 +1,5 @@
 import DataLoader from 'dataloader';
-import { missing, outcome } from '@repopilot/check';
+import { missing, outcome } from '@vanshika22/repopilot-check';
 import { parent, corrected } from './upstream/resolver.mjs';
 
 export const keys = ['A', 'B', 'C', 'D'];
