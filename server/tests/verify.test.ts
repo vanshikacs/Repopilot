@@ -155,7 +155,7 @@ describe('REAL execution of the bundled fixture (spawns node --test in a temp di
     expect(ex.baseline!.tests).toEqual({total,pass:total-1,fail:1});
     expect(ex.baseline!.failures[0]!.name).toMatch(/completed state survives a reload/);
     expect(ex.baseline!.failures[0]!.location).toEqual({ path: 'tests/persistence.test.js', line: 19 });
-    expect(ex.patched!.exitCode).toBe(0);
+    expect(ex.patched!.exitCode, ex.patched!.outputExcerpt).toBe(0);
     expect(ex.patched!.tests).toEqual({total,pass:total,fail:0});
     expect(ex.fixDemonstrated).toBe(true);
     expect(v.status).toBe('tests_passed');

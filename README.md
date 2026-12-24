@@ -4,7 +4,27 @@ RepoPilot checks whether every caller still receives the right value after a bac
 
 **[Open the live technical preview](https://repopilot-preview.vercel.app)** and select **Mark Bilal as paid**. Use **Compare implementations** to see which change restores the values and which also meets the read budget. The public site runs in your browser. The repository explorer and backend run locally.
 
-For the SDK and CLI, build the 0.2.0 tarball with `npm ci` and `npm run package:smoke`, then install that archive into your ESM project. Public npm distribution is pending account and namespace verification. [Tested consumer instructions](docs/LOOKUPS.md)
+Install the verified npm release in a Node ESM project:
+
+```sh
+npm install @vanshika22/repopilot-check@0.2.0
+```
+
+```js
+import { assertChecked, check, conference } from '@vanshika22/repopilot-check';
+
+assertChecked(await check(conference('keyed'), { seed: 42, count: 12 }));
+```
+
+The CLI can save a failing input, replay it exactly and compare a proposed fix. The first two commands exit 1 for the reproduced failure. The last exits 0.
+
+```sh
+npx --offline repopilot-check run positional --large --save witness.json
+npx --offline repopilot-check replay positional --input witness.json
+npx --offline repopilot-check compare keyed --input witness.json
+```
+
+[GitHub release](https://github.com/vanshikacs/Repopilot/releases/tag/v0.2.0) · [npm registry metadata](https://registry.npmjs.org/@vanshika22%2frepopilot-check/0.2.0) · [Installation status and checks](docs/RELEASE.md)
 
 In an isolated extraction of a historical France VAE resolver, RepoPilot and fast-check both found the swapped candidacies and accepted the upstream fix. A single reversed-order example also caught the bug. The case study includes the original and reduced witness, the read counts and a replay against the fixed resolver. [Historical validation and reproduction](evaluation/historical/README.md)
 
