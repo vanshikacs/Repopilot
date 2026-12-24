@@ -8,21 +8,33 @@
   },
   "workspaces": [
     "server",
-    "web"
+    "web",
+    "checker"
   ],
   "scripts": {
     "dev": "concurrently -n server,web -c blue,green \"npm run dev -w server\" \"npm run dev -w web\"",
-    "build": "npm run build -w server && npm run build -w web",
-    "test": "npm run test -w server && npm run test -w web",
+    "build": "npm run build -w checker && npm run build -w server && npm run build -w web",
+    "test": "npm run build -w checker && npm run test -w checker && npm run test -w server && npm run test -w web && node --test evaluation/audit.test.mjs",
     "test:fixture": "npm test --prefix fixtures/task-manager",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
-    "e2e": "playwright test"
+    "typecheck": "npm run build -w checker && npm run typecheck -w server && npm run typecheck -w web",
+    "e2e": "playwright test",
+    "demo": "npm run build -w checker && npm run dev -w web",
+    "check:pass": "npm run build -w checker && node checker/dist/cli.js run keyed",
+    "check:fail": "npm run build -w checker && node checker/dist/cli.js run positional",
+    "package:smoke": "npm run build -w checker && node scripts/package-smoke.mjs",
+    "evaluate": "npm run build -w checker && node evaluation/run.mjs && node evaluation/audit.mjs",
+    "verify": "npm run format:check && npm test && npm run test:control && npm run typecheck && npm run build && npm run e2e && npm run package:smoke && npm run evaluate && git diff --check",
+    "predev": "npm run build -w checker",
+    "test:control": "node scripts/fixture-control.mjs",
+    "format:check": "prettier --single-quote --print-width 110 --check checker/src checker/tests checker/example.ts scripts evaluation/*.mjs web/src/Lookup.tsx web/src/lookup.css e2e/lookup.spec.ts server/tests/binding.test.ts",
+    "pree2e": "npm run build"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
-    "concurrently": "^9.0.0"
-  },
-  "dependencies": {
-    "repopilot": "file:"
+    "concurrently": "^9.0.0",
+    "dataloader": "2.2.3",
+    "express": "4.22.3",
+    "fast-check": "4.3.0",
+    "prettier": "3.6.2"
   }
 }

@@ -137,7 +137,7 @@ export function FileExplorer() {
                     <div className="space-y-2">
                       <div><p className="font-medium">Imports</p>{r.facts.importsSupported ? (r.facts.imports.length ? <ul className="font-mono text-xs">{r.facts.imports.map((i) => <li key={i.specifier}>{i.specifier} <span className="text-muted">({i.status})</span></li>)}</ul> : <p className="text-muted">None.</p>) : <p className="text-muted">Import extraction is not supported for this language.</p>}</div>
                       {r.facts.importedBy.length > 0 && <div><p className="font-medium">Imported by</p><div className="flex flex-wrap gap-1">{r.facts.importedBy.map((p) => <FileLink key={p} path={p} />)}</div></div>}
-                      {r.facts.relatedTests.length > 0 && <div><p className="font-medium">Related tests</p><div className="flex flex-wrap gap-1">{r.facts.relatedTests.map((p) => <FileLink key={p} path={p} />)}</div></div>}
+                      {r.facts.relatedTests.length > 0 && <div><p className="font-medium">Potentially related tests (heuristic)</p><div className="flex flex-wrap gap-1">{r.facts.relatedTests.map((p) => <FileLink key={p} path={p} />)}</div></div>}
                     </div>
                   </div>
                 </div>

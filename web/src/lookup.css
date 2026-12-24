@@ -1,0 +1,170 @@
+.lookup {
+  min-height: 100vh;
+  background: #f5f6f2;
+  color: #1b302a;
+}
+.lookup header {
+  padding: 16px max(5vw, 20px);
+  background: #fff;
+  border-bottom: 1px solid #ced7cf;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lookup header a,
+.lookup button,
+.eyeline,
+.section-title,
+.result-line span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lookup .wordmark {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.06em;
+}
+.lookup main {
+  max-width: 960px;
+  margin: auto;
+  padding: 36px 22px 64px;
+}
+.lookup .eyeline {
+  color: #2b6558;
+  font-weight: 650;
+}
+.lookup h1 {
+  font:
+    500 clamp(34px, 6vw, 60px) / 1.04 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 14px 0;
+}
+.lookup .intro p,
+.lookup small,
+.lookup .people span {
+  color: #4e635a;
+}
+.lookup .experiment {
+  background: white;
+  border: 1px solid #ced7cf;
+  border-radius: 12px;
+  margin-top: 24px;
+  padding: clamp(16px, 3vw, 28px);
+}
+.lookup .section-title {
+  justify-content: space-between;
+}
+.lookup h2 {
+  font-size: 20px;
+  font-weight: 650;
+}
+.lookup .people,
+.lookup .measures {
+  display: flex;
+  gap: 12px;
+  margin: 17px 0;
+}
+.lookup .people div,
+.lookup .measures div {
+  background: #edf3ed;
+  padding: 10px 14px;
+  flex: 1;
+  border-radius: 6px;
+}
+.lookup .people span,
+.lookup strong,
+.lookup label,
+.lookup select,
+.lookup input {
+  display: block;
+}
+.lookup label {
+  font-weight: 600;
+}
+.lookup select,
+.lookup input {
+  padding: 7px 10px;
+  border: 1px solid #a4b4aa;
+  border-radius: 5px;
+  margin: 4px 0;
+  max-width: 100%;
+  background: #fff;
+}
+.lookup button {
+  border: 1px solid #afbeb3;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-weight: 600;
+  background: white;
+}
+.lookup .primary {
+  background: #1d5144;
+  color: white;
+  border-color: #1d5144;
+}
+.lookup .actions,
+.lookup .settings {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.lookup details,
+.lookup .import {
+  padding-top: 12px;
+  border-top: 1px solid #d6dfd8;
+  margin-top: 16px;
+}
+.lookup summary {
+  cursor: pointer;
+}
+.lookup .result-line {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr 1.5fr;
+  gap: 8px;
+  padding: 10px 6px;
+  border-bottom: 1px solid #d6dfd8;
+  overflow-wrap: anywhere;
+}
+.lookup .heading {
+  font-size: 12px;
+  color: #51645b;
+}
+.lookup .mismatch {
+  color: #78361c;
+  background: #fff6ef;
+}
+.lookup .experiment p {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.lookup :focus-visible {
+  outline: 3px solid #125fc2;
+}
+@media (max-width: 550px) {
+  .lookup main {
+    padding: 24px 12px;
+  }
+  .lookup .result-line {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .lookup .people div,
+  .lookup .measures div {
+    padding: 8px;
+  }
+  .lookup .people,
+  .lookup .measures {
+    gap: 6px;
+  }
+  .lookup .section-title {
+    flex-wrap: wrap;
+  }
+  .lookup .measures small {
+    font-size: 11px;
+  }
+}

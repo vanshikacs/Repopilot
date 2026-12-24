@@ -36,7 +36,7 @@ export function describeTesting(v: VerificationResult | undefined, patch: PatchR
     lines.push(`- Command: \`${ex.patched.command.split('  (')[0]}\` in a temporary copy of the project (${ex.trust === 'bundled-fixture-with-reference-patch' ? 'trusted bundled fixture with the reference fix' : 'trusted bundled fixture'}).`);
     lines.push(`- Before the patch: ${ex.baseline.tests.pass}/${ex.baseline.tests.total} passing, ${ex.baseline.tests.fail} failing${ex.baseline.failures.length ? ` (${ex.baseline.failures.map((f) => `"${f.name}"`).join(', ')})` : ''}; exit code ${ex.baseline.exitCode}.`);
     lines.push(`- After the patch: ${ex.patched.tests.pass}/${ex.patched.tests.total} passing, ${ex.patched.tests.fail} failing; exit code ${ex.patched.exitCode}.`);
-    if (ex.fixDemonstrated) lines.push('- The previously failing test(s) pass after the patch.');
+    if (ex.fixDemonstrated) lines.push('- The same bundled suite went from failing to passing after the patch.');
   } else {
     lines.push(`- Tests were **not run**. ${ex.reason ?? 'Execution was unavailable.'}`);
     const passed = v.staticChecks.filter((c) => c.status === 'pass').map((c) => c.label);

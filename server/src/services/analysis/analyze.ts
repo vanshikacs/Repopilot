@@ -48,6 +48,7 @@ export async function buildSnapshot(provider: RepoProvider, owner: string, name:
 
   const ref = repo.defaultBranch;
   const treeResult = await provider.getTree(owner, name, ref);
+  if (provider.source === 'live' && !treeResult.commitSha) throw new AppError('GITHUB_UNAVAILABLE', 'No immutable tree revision was returned.');
   const cacheKey = `${provider.source}:${repo.fullName}@${treeResult.commitSha ?? ref}:v${ANALYSIS_VERSION}`;
 
   // Only live snapshots are cached; the fixture is local and cheap, and demo reset must always be fresh.
@@ -90,14 +91,14 @@ export async function buildSnapshot(provider: RepoProvider, owner: string, name:
   }
 
   const fetched = await mapLimit(selected, 6, async (entry) => {
-    const text = await provider.getFile(owner, name, entry.path, ref);
+    const text = await provider.getFile(owner, name, entry.path, treeResult.commitSha ?? ref);
     return { entry, text };
   });
 
   const files: Record<string, RepoFile> = {};
   let binarySkipped = 0;
   for (const { entry, text } of fetched) {
-    if (text === null) continue;
+    if (text === null) { notes.push(`Selected file unavailable at the resolved revision: ${entry.path}`); continue; }
     if (text.includes('\0')) {
       binarySkipped += 1;
       continue;
@@ -117,8 +118,8 @@ export async function buildSnapshot(provider: RepoProvider, owner: string, name:
   if (oversized) notes.push(`${oversized} file(s) larger than ${Math.round(limits.maxFileBytes / 1000)} KB were not retrieved.`);
   if (ignoredOrBinary) notes.push(`${ignoredOrBinary} file(s) in vendored, generated or lockfile paths were ignored.`);
   if (binarySkipped) notes.push(`${binarySkipped} binary file(s) were skipped.`);
-  if (skipped - oversized - ignoredOrBinary - binarySkipped > 0) {
-    notes.push(`Only the ${filesFetched} highest-priority files were retrieved (limit: ${limits.maxFilesFetched} files / ${Math.round(limits.maxTotalBytes / 1000)} KB).`);
+  if (selected.length < candidates.length) {
+    notes.push(`Selected ${selected.length} of ${candidates.length} eligible files (limit: ${limits.maxFilesFetched} files / ${Math.round(limits.maxTotalBytes / 1000)} KB).`);
   }
 
   const known = new Set(Object.keys(files));

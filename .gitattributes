@@ -1,0 +1,5 @@
+# Match the source format checked by npm run format:check on Windows and Unix.
+*.mjs text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.css text eol=lf

@@ -1,0 +1,31 @@
+name: Local contracts
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run test:control
+      - run: npm test
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run package:smoke
+      - run: node evaluation/run.mjs --quick && node evaluation/audit.mjs --quick
+      - name: Reproduce and reconcile historical resolver evidence
+        working-directory: evaluation/historical
+        run: |
+          node experiment.mjs
+          node edges.mjs
+          git diff --exit-code -- evidence/results.json evidence/reduction.json evidence/edges.json
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - run: git diff --check

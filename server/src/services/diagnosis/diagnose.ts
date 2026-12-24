@@ -167,8 +167,8 @@ Rules: observedFacts are things directly visible in the evidence or the test run
         summary: c.summary,
         files: c.files.filter((f) => snapshot.files[f]),
         evidence: evidenceRefs,
-        // A high/medium label needs at least one verifiable citation behind it.
-        confidence: hasVerified ? c.confidence : 'low',
+        // A matching location supports investigation. It cannot establish a high-confidence diagnosis.
+        confidence: hasVerified && c.confidence !== 'low' ? 'medium' : 'low',
         verifyBy: c.verifyBy,
         risks: c.risks
       };

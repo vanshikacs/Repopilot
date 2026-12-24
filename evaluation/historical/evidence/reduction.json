@@ -1,0 +1,1164 @@
+{
+  "identity": {
+    "suite": "france-vae-candidacy",
+    "version": "1",
+    "adapter": "parent",
+    "revision": "ce63fd09eff5c87e4a1742ffda3d1ad4d802013f",
+    "fixture": "adbda3517c201409c12575ba73f45f74aabfe7dea41daa983592ef1c77bf0b52",
+    "contract": "013ea81c5722a588ebf75b8b729b2282f3a24d5a9ec4a8df59b9294c19562b5c"
+  },
+  "original": {
+    "input": {
+      "slots": [
+        {
+          "id": 0,
+          "key": "A"
+        },
+        {
+          "id": 1,
+          "key": "B"
+        },
+        {
+          "id": 2,
+          "key": "C"
+        },
+        {
+          "id": 3,
+          "key": "D"
+        }
+      ],
+      "delivery": [
+        "B",
+        "A",
+        "C",
+        "D"
+      ],
+      "cache": true,
+      "limit": null,
+      "paired": true
+    },
+    "worlds": [
+      {
+        "expected": [
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "B"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "C"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "D"
+          }
+        ],
+        "actual": [
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "B"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "C"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "D"
+          }
+        ],
+        "dispatches": [
+          [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        ],
+        "reads": [
+          {
+            "keys": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "returned": [
+              "B",
+              "A",
+              "C",
+              "D"
+            ]
+          }
+        ],
+        "setupReads": 0,
+        "cacheHits": 0,
+        "allowance": 1,
+        "assessCost": true,
+        "controlled": true,
+        "complete": true,
+        "nullPolicy": "distinct"
+      },
+      {
+        "expected": [
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          },
+          {
+            "kind": "value",
+            "value": "decided",
+            "key": "B"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "C"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "D"
+          }
+        ],
+        "actual": [
+          {
+            "kind": "value",
+            "value": "decided",
+            "key": "B"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "C"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "D"
+          }
+        ],
+        "dispatches": [
+          [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        ],
+        "reads": [
+          {
+            "keys": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "returned": [
+              "B",
+              "A",
+              "C",
+              "D"
+            ]
+          }
+        ],
+        "setupReads": 0,
+        "cacheHits": 0,
+        "allowance": 1,
+        "assessCost": true,
+        "controlled": true,
+        "complete": true,
+        "nullPolicy": "distinct"
+      }
+    ],
+    "behaviour": "fail",
+    "cost": "pass",
+    "overall": "fail",
+    "mismatches": [
+      {
+        "world": 0,
+        "id": 0,
+        "key": "A",
+        "expected": {
+          "kind": "value",
+          "value": "pending",
+          "key": "A"
+        },
+        "actual": {
+          "kind": "value",
+          "value": "pending",
+          "key": "B"
+        }
+      },
+      {
+        "world": 0,
+        "id": 1,
+        "key": "B",
+        "expected": {
+          "kind": "value",
+          "value": "pending",
+          "key": "B"
+        },
+        "actual": {
+          "kind": "value",
+          "value": "pending",
+          "key": "A"
+        }
+      },
+      {
+        "world": 1,
+        "id": 0,
+        "key": "A",
+        "expected": {
+          "kind": "value",
+          "value": "pending",
+          "key": "A"
+        },
+        "actual": {
+          "kind": "value",
+          "value": "decided",
+          "key": "B"
+        }
+      },
+      {
+        "world": 1,
+        "id": 1,
+        "key": "B",
+        "expected": {
+          "kind": "value",
+          "value": "decided",
+          "key": "B"
+        },
+        "actual": {
+          "kind": "value",
+          "value": "pending",
+          "key": "A"
+        }
+      }
+    ],
+    "expectedChanges": [
+      1
+    ],
+    "actualChanges": [
+      0
+    ],
+    "comparable": true,
+    "validIntervention": true
+  },
+  "reduced": {
+    "input": {
+      "slots": [
+        {
+          "id": 0,
+          "key": "A"
+        },
+        {
+          "id": 1,
+          "key": "B"
+        }
+      ],
+      "delivery": [
+        "B",
+        "A",
+        "C",
+        "D"
+      ],
+      "cache": true,
+      "limit": null,
+      "paired": true
+    },
+    "worlds": [
+      {
+        "expected": [
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "B"
+          }
+        ],
+        "actual": [
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "B"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          }
+        ],
+        "dispatches": [
+          [
+            "A",
+            "B"
+          ]
+        ],
+        "reads": [
+          {
+            "keys": [
+              "A",
+              "B"
+            ],
+            "returned": [
+              "B",
+              "A"
+            ]
+          }
+        ],
+        "setupReads": 0,
+        "cacheHits": 0,
+        "allowance": 1,
+        "assessCost": true,
+        "controlled": true,
+        "complete": true,
+        "nullPolicy": "distinct"
+      },
+      {
+        "expected": [
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          },
+          {
+            "kind": "value",
+            "value": "decided",
+            "key": "B"
+          }
+        ],
+        "actual": [
+          {
+            "kind": "value",
+            "value": "decided",
+            "key": "B"
+          },
+          {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          }
+        ],
+        "dispatches": [
+          [
+            "A",
+            "B"
+          ]
+        ],
+        "reads": [
+          {
+            "keys": [
+              "A",
+              "B"
+            ],
+            "returned": [
+              "B",
+              "A"
+            ]
+          }
+        ],
+        "setupReads": 0,
+        "cacheHits": 0,
+        "allowance": 1,
+        "assessCost": true,
+        "controlled": true,
+        "complete": true,
+        "nullPolicy": "distinct"
+      }
+    ],
+    "behaviour": "fail",
+    "cost": "pass",
+    "overall": "fail",
+    "mismatches": [
+      {
+        "world": 0,
+        "id": 0,
+        "key": "A",
+        "expected": {
+          "kind": "value",
+          "value": "pending",
+          "key": "A"
+        },
+        "actual": {
+          "kind": "value",
+          "value": "pending",
+          "key": "B"
+        }
+      },
+      {
+        "world": 0,
+        "id": 1,
+        "key": "B",
+        "expected": {
+          "kind": "value",
+          "value": "pending",
+          "key": "B"
+        },
+        "actual": {
+          "kind": "value",
+          "value": "pending",
+          "key": "A"
+        }
+      },
+      {
+        "world": 1,
+        "id": 0,
+        "key": "A",
+        "expected": {
+          "kind": "value",
+          "value": "pending",
+          "key": "A"
+        },
+        "actual": {
+          "kind": "value",
+          "value": "decided",
+          "key": "B"
+        }
+      },
+      {
+        "world": 1,
+        "id": 1,
+        "key": "B",
+        "expected": {
+          "kind": "value",
+          "value": "decided",
+          "key": "B"
+        },
+        "actual": {
+          "kind": "value",
+          "value": "pending",
+          "key": "A"
+        }
+      }
+    ],
+    "expectedChanges": [
+      1
+    ],
+    "actualChanges": [
+      0
+    ],
+    "comparable": true,
+    "validIntervention": true
+  },
+  "history": [
+    {
+      "removed": [
+        0,
+        1
+      ],
+      "accepted": false
+    },
+    {
+      "removed": [
+        2,
+        3
+      ],
+      "accepted": true
+    },
+    {
+      "removed": [
+        0
+      ],
+      "accepted": false
+    },
+    {
+      "removed": [
+        1
+      ],
+      "accepted": false
+    }
+  ],
+  "replays": [
+    {
+      "input": {
+        "slots": [
+          {
+            "id": 0,
+            "key": "A"
+          },
+          {
+            "id": 1,
+            "key": "B"
+          },
+          {
+            "id": 2,
+            "key": "C"
+          },
+          {
+            "id": 3,
+            "key": "D"
+          }
+        ],
+        "delivery": [
+          "B",
+          "A",
+          "C",
+          "D"
+        ],
+        "cache": true,
+        "limit": null,
+        "paired": true
+      },
+      "worlds": [
+        {
+          "expected": [
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "A"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "B"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "C"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "D"
+            }
+          ],
+          "actual": [
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "B"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "A"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "C"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "D"
+            }
+          ],
+          "dispatches": [
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          ],
+          "reads": [
+            {
+              "keys": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "returned": [
+                "B",
+                "A",
+                "C",
+                "D"
+              ]
+            }
+          ],
+          "setupReads": 0,
+          "cacheHits": 0,
+          "allowance": 1,
+          "assessCost": true,
+          "controlled": true,
+          "complete": true,
+          "nullPolicy": "distinct"
+        },
+        {
+          "expected": [
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "A"
+            },
+            {
+              "kind": "value",
+              "value": "decided",
+              "key": "B"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "C"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "D"
+            }
+          ],
+          "actual": [
+            {
+              "kind": "value",
+              "value": "decided",
+              "key": "B"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "A"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "C"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "D"
+            }
+          ],
+          "dispatches": [
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          ],
+          "reads": [
+            {
+              "keys": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "returned": [
+                "B",
+                "A",
+                "C",
+                "D"
+              ]
+            }
+          ],
+          "setupReads": 0,
+          "cacheHits": 0,
+          "allowance": 1,
+          "assessCost": true,
+          "controlled": true,
+          "complete": true,
+          "nullPolicy": "distinct"
+        }
+      ],
+      "behaviour": "fail",
+      "cost": "pass",
+      "overall": "fail",
+      "mismatches": [
+        {
+          "world": 0,
+          "id": 0,
+          "key": "A",
+          "expected": {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          },
+          "actual": {
+            "kind": "value",
+            "value": "pending",
+            "key": "B"
+          }
+        },
+        {
+          "world": 0,
+          "id": 1,
+          "key": "B",
+          "expected": {
+            "kind": "value",
+            "value": "pending",
+            "key": "B"
+          },
+          "actual": {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          }
+        },
+        {
+          "world": 1,
+          "id": 0,
+          "key": "A",
+          "expected": {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          },
+          "actual": {
+            "kind": "value",
+            "value": "decided",
+            "key": "B"
+          }
+        },
+        {
+          "world": 1,
+          "id": 1,
+          "key": "B",
+          "expected": {
+            "kind": "value",
+            "value": "decided",
+            "key": "B"
+          },
+          "actual": {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          }
+        }
+      ],
+      "expectedChanges": [
+        1
+      ],
+      "actualChanges": [
+        0
+      ],
+      "comparable": true,
+      "validIntervention": true
+    },
+    {
+      "input": {
+        "slots": [
+          {
+            "id": 0,
+            "key": "A"
+          },
+          {
+            "id": 1,
+            "key": "B"
+          }
+        ],
+        "delivery": [
+          "B",
+          "A",
+          "C",
+          "D"
+        ],
+        "cache": true,
+        "limit": null,
+        "paired": true
+      },
+      "worlds": [
+        {
+          "expected": [
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "A"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "B"
+            }
+          ],
+          "actual": [
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "B"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "A"
+            }
+          ],
+          "dispatches": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "reads": [
+            {
+              "keys": [
+                "A",
+                "B"
+              ],
+              "returned": [
+                "B",
+                "A"
+              ]
+            }
+          ],
+          "setupReads": 0,
+          "cacheHits": 0,
+          "allowance": 1,
+          "assessCost": true,
+          "controlled": true,
+          "complete": true,
+          "nullPolicy": "distinct"
+        },
+        {
+          "expected": [
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "A"
+            },
+            {
+              "kind": "value",
+              "value": "decided",
+              "key": "B"
+            }
+          ],
+          "actual": [
+            {
+              "kind": "value",
+              "value": "decided",
+              "key": "B"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "A"
+            }
+          ],
+          "dispatches": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "reads": [
+            {
+              "keys": [
+                "A",
+                "B"
+              ],
+              "returned": [
+                "B",
+                "A"
+              ]
+            }
+          ],
+          "setupReads": 0,
+          "cacheHits": 0,
+          "allowance": 1,
+          "assessCost": true,
+          "controlled": true,
+          "complete": true,
+          "nullPolicy": "distinct"
+        }
+      ],
+      "behaviour": "fail",
+      "cost": "pass",
+      "overall": "fail",
+      "mismatches": [
+        {
+          "world": 0,
+          "id": 0,
+          "key": "A",
+          "expected": {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          },
+          "actual": {
+            "kind": "value",
+            "value": "pending",
+            "key": "B"
+          }
+        },
+        {
+          "world": 0,
+          "id": 1,
+          "key": "B",
+          "expected": {
+            "kind": "value",
+            "value": "pending",
+            "key": "B"
+          },
+          "actual": {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          }
+        },
+        {
+          "world": 1,
+          "id": 0,
+          "key": "A",
+          "expected": {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          },
+          "actual": {
+            "kind": "value",
+            "value": "decided",
+            "key": "B"
+          }
+        },
+        {
+          "world": 1,
+          "id": 1,
+          "key": "B",
+          "expected": {
+            "kind": "value",
+            "value": "decided",
+            "key": "B"
+          },
+          "actual": {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          }
+        }
+      ],
+      "expectedChanges": [
+        1
+      ],
+      "actualChanges": [
+        0
+      ],
+      "comparable": true,
+      "validIntervention": true
+    },
+    {
+      "input": {
+        "slots": [
+          {
+            "id": 0,
+            "key": "A"
+          },
+          {
+            "id": 1,
+            "key": "B"
+          }
+        ],
+        "delivery": [
+          "B",
+          "A",
+          "C",
+          "D"
+        ],
+        "cache": true,
+        "limit": null,
+        "paired": true
+      },
+      "worlds": [
+        {
+          "expected": [
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "A"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "B"
+            }
+          ],
+          "actual": [
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "B"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "A"
+            }
+          ],
+          "dispatches": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "reads": [
+            {
+              "keys": [
+                "A",
+                "B"
+              ],
+              "returned": [
+                "B",
+                "A"
+              ]
+            }
+          ],
+          "setupReads": 0,
+          "cacheHits": 0,
+          "allowance": 1,
+          "assessCost": true,
+          "controlled": true,
+          "complete": true,
+          "nullPolicy": "distinct"
+        },
+        {
+          "expected": [
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "A"
+            },
+            {
+              "kind": "value",
+              "value": "decided",
+              "key": "B"
+            }
+          ],
+          "actual": [
+            {
+              "kind": "value",
+              "value": "decided",
+              "key": "B"
+            },
+            {
+              "kind": "value",
+              "value": "pending",
+              "key": "A"
+            }
+          ],
+          "dispatches": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "reads": [
+            {
+              "keys": [
+                "A",
+                "B"
+              ],
+              "returned": [
+                "B",
+                "A"
+              ]
+            }
+          ],
+          "setupReads": 0,
+          "cacheHits": 0,
+          "allowance": 1,
+          "assessCost": true,
+          "controlled": true,
+          "complete": true,
+          "nullPolicy": "distinct"
+        }
+      ],
+      "behaviour": "fail",
+      "cost": "pass",
+      "overall": "fail",
+      "mismatches": [
+        {
+          "world": 0,
+          "id": 0,
+          "key": "A",
+          "expected": {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          },
+          "actual": {
+            "kind": "value",
+            "value": "pending",
+            "key": "B"
+          }
+        },
+        {
+          "world": 0,
+          "id": 1,
+          "key": "B",
+          "expected": {
+            "kind": "value",
+            "value": "pending",
+            "key": "B"
+          },
+          "actual": {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          }
+        },
+        {
+          "world": 1,
+          "id": 0,
+          "key": "A",
+          "expected": {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          },
+          "actual": {
+            "kind": "value",
+            "value": "decided",
+            "key": "B"
+          }
+        },
+        {
+          "world": 1,
+          "id": 1,
+          "key": "B",
+          "expected": {
+            "kind": "value",
+            "value": "decided",
+            "key": "B"
+          },
+          "actual": {
+            "kind": "value",
+            "value": "pending",
+            "key": "A"
+          }
+        }
+      ],
+      "expectedChanges": [
+        1
+      ],
+      "actualChanges": [
+        0
+      ],
+      "comparable": true,
+      "validIntervention": true
+    }
+  ],
+  "replayErrors": 0,
+  "stable": true,
+  "overall": "fail",
+  "stop": "deletions checked"
+}

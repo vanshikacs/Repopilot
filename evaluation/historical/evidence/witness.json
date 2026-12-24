@@ -1,0 +1,33 @@
+{
+  "format": "repopilot.replay/1",
+  "identity": {
+    "suite": "france-vae-candidacy",
+    "version": "1",
+    "adapter": "parent",
+    "revision": "ce63fd09eff5c87e4a1742ffda3d1ad4d802013f",
+    "fixture": "adbda3517c201409c12575ba73f45f74aabfe7dea41daa983592ef1c77bf0b52",
+    "contract": "013ea81c5722a588ebf75b8b729b2282f3a24d5a9ec4a8df59b9294c19562b5c"
+  },
+  "input": {
+    "slots": [
+      {
+        "id": 0,
+        "key": "A"
+      },
+      {
+        "id": 1,
+        "key": "B"
+      }
+    ],
+    "delivery": [
+      "B",
+      "A",
+      "C",
+      "D"
+    ],
+    "cache": true,
+    "limit": null,
+    "paired": true
+  },
+  "seed": 1
+}
