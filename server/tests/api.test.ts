@@ -542,7 +542,8 @@ describe('evaluation endpoint', () => {
     const { app } = makeHarness();
     const res = await request(app).get('/api/evaluation').expect(200);
     expect(res.body.summary.total).toBeGreaterThanOrEqual(14);
-    expect(res.body.summary.fail).toBe(0);
+    const failedCases = res.body.cases.filter((c: { status: string }) => c.status === 'fail');
+    expect(res.body.summary.fail, JSON.stringify(failedCases)).toBe(0);
     expect(res.body.cases.map((c: { id: string }) => c.id)).toEqual(expect.arrayContaining(['R1', 'V2', 'P4', 'E1', 'E2']));
     expect(res.body.notes.join(' ')).toMatch(/do not measure accuracy on real-world repositories/);
   }, 60_000);
