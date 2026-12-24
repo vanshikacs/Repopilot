@@ -20,6 +20,12 @@ jobs:
       - run: npm run typecheck
       - run: npm run package:smoke
       - run: node evaluation/run.mjs --quick && node evaluation/audit.mjs --quick
+      - name: Reproduce and reconcile historical resolver evidence
+        working-directory: evaluation/historical
+        run: |
+          node experiment.mjs
+          node edges.mjs
+          git diff --exit-code -- evidence/results.json evidence/reduction.json evidence/edges.json
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
       - run: git diff --check

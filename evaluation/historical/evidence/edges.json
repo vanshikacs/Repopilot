@@ -1,0 +1,408 @@
+[
+  {
+    "adapter": "parent",
+    "probe": "missing row",
+    "input": {
+      "slots": [
+        {
+          "key": "absent",
+          "id": 0
+        },
+        {
+          "key": "B",
+          "id": 1
+        }
+      ],
+      "paired": true,
+      "delivery": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "limit": null,
+      "cache": true
+    },
+    "overall": "error",
+    "details": [
+      {
+        "index": 0,
+        "behaviour": "error",
+        "cost": "unassessed",
+        "overall": "error"
+      }
+    ],
+    "coverage": {
+      "planned": 1,
+      "attempted": 1,
+      "completed": 0,
+      "invalid": 0,
+      "interrupted": 1,
+      "skipped": 0
+    }
+  },
+  {
+    "adapter": "parent",
+    "probe": "uncached duplicates",
+    "input": {
+      "slots": [
+        {
+          "key": "B",
+          "id": 0
+        },
+        {
+          "key": "B",
+          "id": 1
+        }
+      ],
+      "paired": true,
+      "delivery": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "limit": null,
+      "cache": false
+    },
+    "overall": "error",
+    "details": [
+      {
+        "index": 0,
+        "behaviour": "error",
+        "cost": "unassessed",
+        "overall": "error"
+      }
+    ],
+    "coverage": {
+      "planned": 1,
+      "attempted": 1,
+      "completed": 0,
+      "invalid": 0,
+      "interrupted": 1,
+      "skipped": 0
+    }
+  },
+  {
+    "adapter": "parent",
+    "probe": "cached duplicates",
+    "input": {
+      "slots": [
+        {
+          "key": "B",
+          "id": 0
+        },
+        {
+          "key": "B",
+          "id": 1
+        }
+      ],
+      "paired": true,
+      "delivery": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "limit": null,
+      "cache": true
+    },
+    "overall": "pass",
+    "details": [
+      {
+        "index": 0,
+        "behaviour": "pass",
+        "cost": "pass",
+        "overall": "pass"
+      }
+    ],
+    "coverage": {
+      "planned": 1,
+      "attempted": 1,
+      "completed": 1,
+      "invalid": 0,
+      "interrupted": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "adapter": "parent",
+    "probe": "partial instrumentation",
+    "input": {
+      "slots": [
+        {
+          "key": "B",
+          "id": 0
+        }
+      ],
+      "paired": true,
+      "delivery": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "limit": null,
+      "cache": true
+    },
+    "overall": "inconclusive",
+    "details": [
+      {
+        "index": 0,
+        "behaviour": "pass",
+        "cost": "inconclusive",
+        "overall": "inconclusive"
+      }
+    ],
+    "coverage": {
+      "planned": 1,
+      "attempted": 1,
+      "completed": 1,
+      "invalid": 0,
+      "interrupted": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "adapter": "parent",
+    "probe": "unstable source",
+    "input": {
+      "slots": [
+        {
+          "key": "B",
+          "id": 0
+        }
+      ],
+      "paired": true,
+      "delivery": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "limit": null,
+      "cache": true
+    },
+    "overall": "invalid",
+    "details": [
+      {
+        "index": 0,
+        "behaviour": "invalid",
+        "cost": "unassessed",
+        "overall": "invalid",
+        "reason": "Invalid case or contract"
+      }
+    ],
+    "coverage": {
+      "planned": 1,
+      "attempted": 1,
+      "completed": 0,
+      "invalid": 1,
+      "interrupted": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "adapter": "corrected",
+    "probe": "missing row",
+    "input": {
+      "slots": [
+        {
+          "key": "absent",
+          "id": 0
+        },
+        {
+          "key": "B",
+          "id": 1
+        }
+      ],
+      "paired": true,
+      "delivery": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "limit": null,
+      "cache": true
+    },
+    "overall": "pass",
+    "details": [
+      {
+        "index": 0,
+        "behaviour": "pass",
+        "cost": "pass",
+        "overall": "pass"
+      }
+    ],
+    "coverage": {
+      "planned": 1,
+      "attempted": 1,
+      "completed": 1,
+      "invalid": 0,
+      "interrupted": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "adapter": "corrected",
+    "probe": "uncached duplicates",
+    "input": {
+      "slots": [
+        {
+          "key": "B",
+          "id": 0
+        },
+        {
+          "key": "B",
+          "id": 1
+        }
+      ],
+      "paired": true,
+      "delivery": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "limit": null,
+      "cache": false
+    },
+    "overall": "pass",
+    "details": [
+      {
+        "index": 0,
+        "behaviour": "pass",
+        "cost": "pass",
+        "overall": "pass"
+      }
+    ],
+    "coverage": {
+      "planned": 1,
+      "attempted": 1,
+      "completed": 1,
+      "invalid": 0,
+      "interrupted": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "adapter": "corrected",
+    "probe": "cached duplicates",
+    "input": {
+      "slots": [
+        {
+          "key": "B",
+          "id": 0
+        },
+        {
+          "key": "B",
+          "id": 1
+        }
+      ],
+      "paired": true,
+      "delivery": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "limit": null,
+      "cache": true
+    },
+    "overall": "pass",
+    "details": [
+      {
+        "index": 0,
+        "behaviour": "pass",
+        "cost": "pass",
+        "overall": "pass"
+      }
+    ],
+    "coverage": {
+      "planned": 1,
+      "attempted": 1,
+      "completed": 1,
+      "invalid": 0,
+      "interrupted": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "adapter": "corrected",
+    "probe": "partial instrumentation",
+    "input": {
+      "slots": [
+        {
+          "key": "B",
+          "id": 0
+        }
+      ],
+      "paired": true,
+      "delivery": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "limit": null,
+      "cache": true
+    },
+    "overall": "inconclusive",
+    "details": [
+      {
+        "index": 0,
+        "behaviour": "pass",
+        "cost": "inconclusive",
+        "overall": "inconclusive"
+      }
+    ],
+    "coverage": {
+      "planned": 1,
+      "attempted": 1,
+      "completed": 1,
+      "invalid": 0,
+      "interrupted": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "adapter": "corrected",
+    "probe": "unstable source",
+    "input": {
+      "slots": [
+        {
+          "key": "B",
+          "id": 0
+        }
+      ],
+      "paired": true,
+      "delivery": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "limit": null,
+      "cache": true
+    },
+    "overall": "invalid",
+    "details": [
+      {
+        "index": 0,
+        "behaviour": "invalid",
+        "cost": "unassessed",
+        "overall": "invalid",
+        "reason": "Invalid case or contract"
+      }
+    ],
+    "coverage": {
+      "planned": 1,
+      "attempted": 1,
+      "completed": 0,
+      "invalid": 1,
+      "interrupted": 0,
+      "skipped": 0
+    }
+  }
+]
