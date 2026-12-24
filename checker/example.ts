@@ -1,4 +1,12 @@
-import { assertChecked, check, missing, outcome, type Suite, type Read, type Key } from '@vanshika22/repopilot-check';
+import {
+  assertChecked,
+  check,
+  missing,
+  outcome,
+  type Suite,
+  type Read,
+  type Key,
+} from '@vanshika22/repopilot-check';
 
 // This repository method can be replaced with the application's own batch function.
 function stockRepository(read: Read<number>) {
