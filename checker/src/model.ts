@@ -4,7 +4,7 @@ import type DataLoader from 'dataloader';
 export const keySchema = z.union([z.string().max(160), z.number().finite()]);
 export type Key = z.infer<typeof keySchema>;
 export type Projection = Key | boolean | null | Projection[] | { [field: string]: Projection };
-function projection(depth: number): z.ZodType<Projection, z.ZodTypeDef, unknown> {
+function projection(depth: number): z.ZodType<Projection> {
   const leaf = z.union([keySchema, z.boolean(), z.null()]);
   if (depth === 0) return leaf;
   const child = projection(depth - 1);

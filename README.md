@@ -27,6 +27,9 @@ For CI, call the TypeScript library beside an existing loader or use the local b
 - [Evaluation method](evaluation/README.md) and [actual results](evaluation/results/SUMMARY.md)
 - [Independent release audit and acceptance gates](docs/AUDIT.md) · [Historical verification](docs/VERIFICATION.md)
 - [Original repository explorer and trusted task-manager demo](#repository-explorer)
+- [Release status and maintainer instructions](docs/RELEASE.md)
+
+Original RepoPilot code is distributed under Apache-2.0. The historical extraction and dependencies retain their applicable notices. [License](LICENSE) · [Attribution](THIRD_PARTY_NOTICES.md)
 
 ## Repository explorer
 

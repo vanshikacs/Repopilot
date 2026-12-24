@@ -23,7 +23,7 @@ try {
     New-Item -Type Directory evidence | Out-Null
     '{"private":true,"type":"module"}' | Set-Content package.json -Encoding ascii
     $tarball = './' + ($packed | ConvertFrom-Json).filename
-    npm.cmd install --offline --ignore-scripts --no-fund --no-audit $tarball dataloader@2.2.3 fast-check@4.3.0 zod@3.25.76 pure-rand@7.0.1
+    npm.cmd install --offline --ignore-scripts --no-fund --no-audit $tarball dataloader@2.2.3 fast-check@4.3.0 zod@4.6.7 pure-rand@7.0.1
     CheckExit 0
     node experiment.mjs
     CheckExit 0

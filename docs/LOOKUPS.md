@@ -11,13 +11,13 @@ Use Node 22 and npm 10. From the checkout run `npm ci` and `npm run demo`. Open 
 
 ## Install the built package locally
 
-From the repository, `npm run package:smoke` packs and inspects the library, installs it in an external temporary project, compiles and executes the example, and exercises the actual npm binary. A copy of the checked tarball is in `.tmp/repopilot-check-0.1.1.tgz`. Dependency installation needs a populated npm cache or registry access. Once installed, checks execute offline.
+From the repository, `npm run package:smoke` packs and inspects the library, installs it in an external temporary project, compiles and executes the example, and exercises the actual npm binary. A copy of the checked tarball is in `.tmp/repopilot-check-0.2.0.tgz`. Dependency installation needs a populated npm cache or registry access. Once installed, checks execute offline.
 
 For a new independent ESM project, run the following PowerShell commands from the RepoPilot checkout. The temporary directory gives the consumer its own module resolution and package manifest.
 
 ```powershell
 npm run package:smoke
-$artifact = (Resolve-Path .tmp/repopilot-check-0.1.1.tgz).Path
+$artifact = (Resolve-Path .tmp/repopilot-check-0.2.0.tgz).Path
 $consumer = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
 Push-Location $consumer.FullName
 npm init -y

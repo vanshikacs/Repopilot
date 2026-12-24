@@ -62,7 +62,9 @@ test('same fingerprint survives removal, replay and genuine implementation compa
   }
   await assert.rejects(replay({ ...s, oracleVersion: '2' }, p, true), /contract/);
   await assert.rejects(replay({ ...s, replacement: 'void' }, p, true), /fixture/);
-  await assert.rejects(replay({ ...s, revision: '' }, p), /identity|String/);
+  await assert.rejects(replay({ ...s, revision: '' }, p), (error) =>
+    error.issues?.some((issue) => issue.path[0] === 'revision' && issue.code === 'too_small'),
+  );
   await assert.rejects(replay(s, { ...p, format: 'unknown' }));
   const imported = await report(s, r, 1, 'synthetic');
   assert.deepEqual(importReport(JSON.stringify(imported)), imported);

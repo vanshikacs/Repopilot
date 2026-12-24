@@ -14,8 +14,12 @@ function run(args, cwd = dir, expected = 0) {
 }
 const packed = JSON.parse(run([npm, 'pack', '--json', '--pack-destination', dir], resolve('checker')))[0];
 assert(
-  packed.files.every((f) => /^(dist\/[^/]+\.(js|d\.ts)|package\.json|example\.ts|README\.md)$/.test(f.path)),
+  packed.files.every((f) =>
+    /^(dist\/[^/]+\.(js|d\.ts)|package\.json|example\.ts|README\.md|LICENSE)$/.test(f.path),
+  ),
 );
+assert(packed.files.some((file) => file.path === 'LICENSE'));
+assert.deepEqual(readFileSync(resolve('checker/LICENSE')), readFileSync(resolve('LICENSE')));
 assert(packed.files.some((f) => f.path === 'dist/cli.js'));
 writeFileSync(
   join(dir, 'package.json'),
