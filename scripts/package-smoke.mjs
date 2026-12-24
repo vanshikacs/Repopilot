@@ -33,6 +33,7 @@ run([
   ...(process.env.REPOPILOT_OFFLINE ? ['--offline'] : []),
   './' + packed.filename,
   'typescript@' + tsVersion,
+  'dataloader@2.2.3',
 ]);
 const lib = join(dir, 'node_modules/@repopilot/check');
 copyFileSync(join(lib, 'example.ts'), join(dir, 'example.ts'));
@@ -51,6 +52,26 @@ run(['out/example.js']);
 function cli(args, code) {
   return run([npm, 'exec', '--offline', '--', 'repopilot-check', ...args], dir, code);
 }
+copyFileSync(join(root, 'checker/tests/rack-suite.mjs'), join(dir, 'rack suite.mjs'));
+for (const [adapter, status] of [
+  ['keyed', 0],
+  ['stringify', 1],
+  ['partial', 2],
+  ['offline', 1],
+]) {
+  cli(['run', adapter, '--suite', 'rack suite.mjs'], status);
+}
+const offline = JSON.parse(
+  cli(['run', 'offline', '--suite', 'rack suite.mjs', '--private', '--json', '--save', 'offline.json'], 1),
+);
+assert.equal(offline.overall, 'fail');
+assert.equal(offline.measured, 2);
+assert.equal(offline.allowed, 1);
+cli(['replay', 'offline', '--suite', 'rack suite.mjs', '--input', 'offline.json'], 1);
+cli(['check', 'keyed', '--suite', 'rack suite.mjs', '--cases', '2'], 0);
+const affected = cli(['run', 'stringify', '--suite', 'rack suite.mjs'], 1);
+assert.match(affected, /slot \d+ expected/);
+assert.match(affected, /projection-/);
 cli(['run', 'keyed'], 0);
 cli(['run', 'positional', '--save', 'case file.json', '--report', 'obs.json'], 1);
 cli(['run', 'separate'], 1);
@@ -78,5 +99,5 @@ cli(['run', 'custom', '--suite', 'trusted suite.mjs', '--save', 'private.json'],
 console.log(
   'Packed ' +
     packed.files.length +
-    ' files. External TypeScript consumer and installed binary passed (run 0/1/1/2, replay 1/2, compare 0/1, trusted suite 0/2).',
+    ' files. External TypeScript consumer and installed binary passed (run 0/1/1/2, replay 1/2, compare 0/1, trusted suite 0/2, warehouse suite 0/1/2/1).',
 );

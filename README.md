@@ -23,7 +23,7 @@ For CI, call the TypeScript library beside an existing loader or use the local b
 
 - [Integration, packaging, replay, architecture and one-minute walkthrough](docs/LOOKUPS.md)
 - [Evaluation method](evaluation/README.md) and [actual results](evaluation/results/SUMMARY.md)
-- [Verification report and acceptance checklist](docs/VERIFICATION.md)
+- [Independent release audit and acceptance gates](docs/AUDIT.md) · [Historical verification](docs/VERIFICATION.md)
 - [Original repository explorer and trusted task-manager demo](#repository-explorer)
 
 ## Repository explorer

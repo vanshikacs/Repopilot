@@ -14,7 +14,7 @@
   "scripts": {
     "dev": "concurrently -n server,web -c blue,green \"npm run dev -w server\" \"npm run dev -w web\"",
     "build": "npm run build -w checker && npm run build -w server && npm run build -w web",
-    "test": "npm run build -w checker && npm run test -w checker && npm run test -w server && npm run test -w web",
+    "test": "npm run build -w checker && npm run test -w checker && npm run test -w server && npm run test -w web && node --test evaluation/audit.test.mjs",
     "test:fixture": "npm test --prefix fixtures/task-manager",
     "typecheck": "npm run build -w checker && npm run typecheck -w server && npm run typecheck -w web",
     "e2e": "playwright test",
@@ -36,8 +36,5 @@
     "express": "4.22.3",
     "fast-check": "4.3.0",
     "prettier": "3.6.2"
-  },
-  "dependencies": {
-    "repopilot": "file:"
   }
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 test('live checker, replay and inert local CLI report', async ({ page }, info) => {
   const errors: string[] = [],
@@ -9,6 +9,9 @@ test('live checker, replay and inert local CLI report', async ({ page }, info) =
     if (r.method() === 'POST' || r.url().includes('/api/')) uploads.push(r.url());
   });
   await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  page.on('request', (r) => uploads.push(r.method() + ' ' + r.url()));
+  page.on('websocket', (socket) => uploads.push(socket.url()));
   const act = page.getByRole('button', { name: 'Mark Bilal as paid' });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await act.focus();
@@ -96,4 +99,37 @@ test('live checker, replay and inert local CLI report', async ({ page }, info) =
   await page.screenshot({ path: info.outputPath('mobile.png'), fullPage: true });
   expect(errors).toEqual([]);
   expect(uploads).toEqual([]);
+});
+
+test('custom CLI observation preserves key types and partial read coverage', async ({ page }, info) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  const requests: string[] = [];
+  page.on('request', (r) => requests.push(r.method() + ' ' + r.url()));
+  page.on('websocket', (socket) => requests.push(socket.url()));
+  const load = async (adapter: string, status: number) => {
+    const file = info.outputPath(adapter + '.json');
+    const result = spawnSync(process.execPath, [
+      'checker/dist/cli.js',
+      'run',
+      adapter,
+      '--suite',
+      'checker/tests/rack-suite.mjs',
+      '--private',
+      '--report',
+      file,
+    ]);
+    expect(result.status).toBe(status);
+    await page.getByLabel('Import local observation').setInputFiles(file);
+    await expect(page.getByText(/Imported observation/)).toContainText(adapter);
+  };
+  await load('stringify', 1);
+  const row = page.getByRole('row').filter({ hasText: 'Missing change' });
+  await expect(row.getByRole('cell').nth(0)).toHaveText('"1"');
+  await expect(row.getByRole('cell').nth(1)).toHaveText('1');
+  await expect(row.getByRole('cell').nth(2)).toHaveText('"1"');
+  await expect(page.getByText(/Returned IDs unobserved/)).toBeVisible();
+  await load('partial', 2);
+  await expect(page.getByText('at least 1 / 1', { exact: true })).toBeVisible();
+  expect(requests).toEqual([]);
 });

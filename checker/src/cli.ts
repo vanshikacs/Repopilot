@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 import { readFile, stat, writeFile } from 'node:fs/promises';
-import { resolve, extname } from 'node:path';
+import { resolve, extname, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { conference, example, implementations } from './conference.js';
 import type { Implementation } from './conference.js';
 import type { Suite } from './model.js';
+import { assess } from './model.js';
 import { check, shuffle } from './plan.js';
-import { investigate } from './engine.js';
+import { ExecutionError, investigate } from './engine.js';
 import {
   byteLimit,
   encodeReport,
@@ -82,7 +83,26 @@ async function main() {
     }
     seed = saved.seed;
     return replay(s, saved, command === 'compare');
-  })();
+  })().catch(async (error: unknown) => {
+    if (error instanceof ExecutionError && error.witness && o.save) {
+      await writeFile(
+        o.save,
+        JSON.stringify(
+          {
+            format: 'repopilot.replay/1',
+            identity: error.witness.identity,
+            input: error.witness.input,
+            seed,
+          },
+          null,
+          2,
+        ),
+      );
+    }
+    if (error instanceof ExecutionError && error.confirmed && o.report)
+      console.error('Incomplete execution: a full observation file is unavailable.');
+    throw error;
+  });
   const obs = await report(
     s,
     run,
@@ -108,10 +128,13 @@ async function main() {
         ' -> ' +
         run.reduced.input.slots.length +
         ' | calls ' +
+        (w.complete ? '' : 'at least ') +
         w.reads.length +
         '/' +
         w.allowance,
     );
+    if (run.reduced.worlds.some((w) => w.setupReads))
+      console.log('Candidate setup used backend reads outside the cold window.');
     if (obs.comparedFrom)
       console.log(
         'Compared ' +
@@ -123,18 +146,33 @@ async function main() {
           '@' +
           obs.identity.revision,
       );
-    if (!o.suite) {
-      for (const m of run.reduced.mismatches)
-        console.log(
-          'Slot ' +
-            m.id +
-            ' expected ' +
-            JSON.stringify(m.expected) +
-            ' observed ' +
-            JSON.stringify(m.actual),
-        );
-      if (o.save && /^[a-zA-Z0-9_ .\/\\-]+$/.test(o.save))
-        console.log('repopilot-check replay ' + adapter + ' --input ' + JSON.stringify(o.save));
+    for (const mismatch of assess(obs.trace.input, obs.trace.worlds, obs.target).mismatches) {
+      console.log(
+        'World ' +
+          (mismatch.world + 1) +
+          ' slot ' +
+          mismatch.id +
+          ' expected ' +
+          JSON.stringify(mismatch.expected) +
+          ' observed ' +
+          JSON.stringify(mismatch.actual),
+      );
+    }
+    const relativeArgument = (value: string) =>
+      !isAbsolute(value) && /^[a-zA-Z0-9_ .\/\\-]+$/.test(value) && !value.startsWith('-');
+    if (
+      o.save &&
+      relativeArgument(o.save) &&
+      relativeArgument(adapter) &&
+      (!o.suite || relativeArgument(o.suite))
+    ) {
+      console.log(
+        'repopilot-check replay ' +
+          JSON.stringify(adapter) +
+          (o.suite ? ' --suite ' + JSON.stringify(o.suite) : '') +
+          ' --input ' +
+          JSON.stringify(o.save),
+      );
     }
   }
   return run.overall === 'pass' ? 0 : run.overall === 'fail' ? 1 : 2;
@@ -144,11 +182,16 @@ try {
 } catch (e) {
   const reason =
     e instanceof Error &&
-    /^Incompatible (suite|version|adapter|revision|fixture|contract|replay format|case settings)$/.test(
+    /^Incompatible (suite|version|adapter|revision|fixture|contract|replay format|replay identity|replay input|replay seed|case settings)$/.test(
       e.message,
     )
       ? e.message
       : 'Invalid input, incompatible suite, or execution failed';
-  console.error(reason);
-  process.exitCode = 2;
+  if (e instanceof ExecutionError && e.confirmed) {
+    console.log(JSON.stringify({ stage: e.stage, overall: 'fail', ...e.confirmed }));
+    process.exitCode = 1;
+  } else {
+    console.error(reason);
+    process.exitCode = 2;
+  }
 }

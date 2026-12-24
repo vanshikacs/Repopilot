@@ -4,15 +4,23 @@ import type DataLoader from 'dataloader';
 export const keySchema = z.union([z.string().max(160), z.number().finite()]);
 export type Key = z.infer<typeof keySchema>;
 export type Projection = Key | boolean | null | Projection[] | { [field: string]: Projection };
-function projection(depth: number): z.ZodType<Projection> {
+function projection(depth: number): z.ZodType<Projection, z.ZodTypeDef, unknown> {
   const leaf = z.union([keySchema, z.boolean(), z.null()]);
   if (depth === 0) return leaf;
   const child = projection(depth - 1);
-  return z.union([
-    leaf,
-    z.array(child).max(16),
-    z.record(z.string().max(64), child).refine((v) => Object.keys(v).length <= 16),
-  ]);
+  const record = z
+    .custom<Record<string, unknown>>((value) => {
+      if (!value || typeof value !== 'object') return false;
+      const prototype = Object.getPrototypeOf(value);
+      return (
+        (prototype === null || prototype === Object.prototype) &&
+        Reflect.ownKeys(value).length === Object.keys(value).length
+      );
+    })
+    .transform((v) => Object.entries(v))
+    .pipe(z.array(z.tuple([z.string().max(64), child])).max(16))
+    .transform((entries) => Object.fromEntries(entries) as Record<string, Projection>);
+  return z.union([leaf, z.array(child).max(16), record]);
 }
 const scalar = projection(3);
 export const outcomeSchema = z.discriminatedUnion('kind', [
@@ -78,6 +86,15 @@ export interface Suite<T> {
     options: DataLoader.Options<Key, Outcome>,
   ) => Pick<DataLoader<Key, Outcome>, 'load'>;
 }
+// Capture declared world data before any asynchronous candidate or oracle code runs.
+export function snapshotSuite<T>(s: Suite<T>): Suite<T> {
+  return {
+    ...s,
+    rows: structuredClone(s.rows),
+    replacement: structuredClone(s.replacement),
+    missingKeys: [...s.missingKeys],
+  };
+}
 export const same = (a: unknown, b: unknown): boolean => canonical(a) === canonical(b);
 export function canonical(value: unknown): string {
   if (
@@ -118,6 +135,7 @@ export const worldSchema = z
     actual: z.array(outcomeSchema).max(64),
     dispatches: z.array(keys).max(64),
     reads: z.array(z.object({ keys, returned: keys }).strict()).max(128),
+    setupReads: z.number().int().min(0).max(128).optional(),
     cacheHits: z.number().int().min(0).max(64),
     allowance: z.number().int().min(0).max(64),
     complete: z.boolean(),
@@ -131,6 +149,7 @@ export function controlledWindow(c: Case, w: World) {
   const requested = c.slots.map((slot) => slot.key);
   const keys = c.cache ? [...new Set(requested)] : requested;
   return (
+    !w.setupReads &&
     same(w.dispatches.flat(), keys) &&
     w.cacheHits === requested.length - keys.length &&
     w.dispatches.every((d) => d.length > 0 && d.length <= (c.limit ?? 64))
@@ -178,7 +197,7 @@ export function assess(c: Case, worlds: World[], target: Key) {
     ? 'unassessed'
     : worlds.some((w) => w.reads.length > w.allowance)
       ? 'fail'
-      : worlds.every((w) => w.complete)
+      : worlds.every((w) => w.complete && !w.setupReads)
         ? 'pass'
         : 'inconclusive';
   return {

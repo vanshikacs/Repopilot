@@ -21,13 +21,13 @@ const names = new Map<Key, string>([
   [103, 'Chen'],
   [104, 'Dara'],
 ]);
-const format = (o: Outcome) =>
+const format = (o: Outcome, typed = false) =>
   o.kind === 'value'
-    ? typeof o.value === 'object' && o.value !== null
+    ? typed || (typeof o.value === 'object' && o.value !== null)
       ? JSON.stringify(o.value)
       : String(o.value)
     : o.kind === 'error'
-      ? o.code
+      ? 'error ' + o.code
       : 'missing';
 const labels = { positional: 'Positional batch', separate: 'Separate reads', keyed: 'Keyed batch' };
 type Run = Awaited<ReturnType<typeof investigate>>;
@@ -116,7 +116,16 @@ export default function Lookup() {
     world = obs?.worlds.at(-1),
     before = obs?.worlds[0];
   const evidence = obs && result ? assess(obs.input, obs.worlds, result.data.target) : null;
-  const person = (key: Key) => (result && !result.run ? String(key) : (names.get(key) ?? String(key)));
+  const person = (key: Key) =>
+    result && !result.run ? JSON.stringify(key) : (names.get(key) ?? String(key));
+  const typed = !result?.run;
+  const returnedIDs = world?.actual.filter((o) => o.kind === 'value' && o.key !== undefined).length ?? 0;
+  const showOutcome = (o: Outcome, key: Key) =>
+    format(o, typed) +
+    (o.kind === 'value' && o.key !== undefined && o.key !== key
+      ? ' (returned key ' + JSON.stringify(o.key) + ')'
+      : '');
+  const calls = (w: NonNullable<typeof world>) => (w.complete ? '' : 'at least ') + w.reads.length;
   return (
     <div className="lookup">
       <header>
@@ -258,7 +267,7 @@ export default function Lookup() {
                 <div>
                   <small>Calls / allowance</small>
                   <strong>
-                    {world.reads.length} / {world.allowance}
+                    {calls(world)} / {world.allowance}
                   </strong>
                 </div>
               </div>
@@ -286,12 +295,12 @@ export default function Lookup() {
                   return (
                     <div role="row" className={'result-line ' + (mismatch ? 'mismatch' : '')} key={s.id}>
                       <b role="cell">{person(s.key)}</b>
-                      <span role="cell">{format(world.expected[i]!)}</span>
-                      <span role="cell">{format(world.actual[i]!)}</span>
+                      <span role="cell">{showOutcome(world.expected[i]!, s.key)}</span>
+                      <span role="cell">{showOutcome(world.actual[i]!, s.key)}</span>
                       <span role="cell">
-                        {ambiguous ? (
+                        {ambiguous && !mismatch ? (
                           'Uncheckable'
-                        ) : !evidence.comparable ? (
+                        ) : !evidence.comparable || !evidence.validIntervention ? (
                           mismatch ? (
                             'Wrong value'
                           ) : (
@@ -314,23 +323,52 @@ export default function Lookup() {
                 })}
               </div>
               <p>
-                Requested {input.slots.map((s) => s.key).join(' → ')}. Backend returned{' '}
-                {world.reads.map((r) => r.returned.join(' → ')).join(' / ')}.
+                Requested {input.slots.map((s) => (typed ? JSON.stringify(s.key) : s.key)).join(' → ')}.
+                Backend returned{' '}
+                {world.reads
+                  .map((r) => r.returned.map((k) => (typed ? JSON.stringify(k) : k)).join(' → '))
+                  .join(' / ')}
+                .
               </p>
               <p>
-                Length {world.actual.length}/{world.expected.length}. Matching IDs{' '}
-                {world.actual.filter((o, i) => o.kind === 'value' && o.key === input.slots[i]?.key).length}/
-                {input.slots.length}.{' '}
+                Length {world.actual.length}/{world.expected.length}.{' '}
+                {returnedIDs ? (
+                  <>
+                    Matching IDs{' '}
+                    {
+                      world.actual.filter((o, i) => o.kind === 'value' && o.key === input.slots[i]?.key)
+                        .length
+                    }
+                    /{returnedIDs} observable.
+                  </>
+                ) : (
+                  'Returned IDs unobserved.'
+                )}{' '}
                 {result.data.origin === 'synthetic' && result.data.identity.suite === 'conference' && (
                   <>
                     Paid registrations {world.actual.filter((o) => format(o) === 'paid').length} observed,{' '}
                     {world.expected.filter((o) => format(o) === 'paid').length} expected.
                   </>
                 )}{' '}
-                Backend reads before / after {before.reads.length} / {world.reads.length}.
+                {input.paired ? (
+                  <>
+                    Backend reads before / after {calls(before)} / {calls(world)}.
+                  </>
+                ) : (
+                  <>Backend reads {calls(world)}.</>
+                )}
               </p>
+              {obs.worlds.some((w) => w.setupReads) && (
+                <p>
+                  Backend reads during candidate construction preloaded this window. Cold-cache cost is
+                  inconclusive unless the measured window already exceeded its allowance.
+                </p>
+              )}
               {!evidence.comparable && (
-                <p>Dispatch or read traces differed. Attribution to the changed record is inconclusive.</p>
+                <p>
+                  The observed execution did not establish matching cold-cache windows. Attribution to the
+                  changed record is inconclusive.
+                </p>
               )}
               {!evidence.validIntervention && (
                 <p>The oracle did not change exactly the target occurrences.</p>
@@ -348,7 +386,7 @@ export default function Lookup() {
                         {delivered !== undefined && (
                           <>The backend returned {person(delivered)} at this position. </>
                         )}
-                        Expected {format(m.expected)}, received {format(m.actual)}.
+                        Expected {showOutcome(m.expected, m.key)}, received {showOutcome(m.actual, m.key)}.
                       </p>
                     );
                   })}

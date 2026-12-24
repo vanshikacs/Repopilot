@@ -8,25 +8,18 @@ import {
   keySchema,
   same,
   worldSchema,
+  snapshotSuite,
 } from './model.js';
 import type { Case, Key, Outcome, Suite } from './model.js';
 import { investigate, validate } from './engine.js';
+import { identity, identify, digest } from './identity.js';
 export const byteLimit = 512 * 1024;
+export { identify } from './identity.js';
 const label = z.string().min(1).max(160);
-const identity = z
-  .object({
-    suite: label,
-    version: label,
-    adapter: label,
-    revision: label,
-    fixture: z.string().regex(/^[0-9a-f]{64}$/),
-    contract: z.string().regex(/^[0-9a-f]{64}$/),
-  })
-  .strict();
 const trace = z.object({ input: caseSchema, worlds: z.array(worldSchema).min(1).max(2) }).strict();
 const environment = z
   .object({
-    engine: z.literal('0.1.0'),
+    engine: z.enum(['0.1.0', '0.1.1']),
     dataloader: z.literal('2.2.3'),
     runtime: label,
     tree: z.literal('unknown'),
@@ -37,7 +30,7 @@ function environmentInfo() {
     typeof process === 'object' && typeof process.versions?.node === 'string'
       ? 'node ' + process.versions.node
       : 'browser';
-  return { engine: '0.1.0', dataloader: '2.2.3', runtime, tree: 'unknown' } as const;
+  return { engine: '0.1.1', dataloader: '2.2.3', runtime, tree: 'unknown' } as const;
 }
 const reportSchema = z
   .object({
@@ -58,15 +51,18 @@ const payload = z
   .object({ format: z.literal('repopilot.replay/1'), identity, input: caseSchema, seed: z.number().int() })
   .strict();
 export type Payload = z.infer<typeof payload>;
-async function digest(data: unknown) {
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical(data)));
-  return Array.from(new Uint8Array(bytes), (x) => x.toString(16).padStart(2, '0')).join('');
-}
 export function parseReplay(text: string): Payload {
   const raw = parseBounded(text);
   if (!raw || typeof raw !== 'object' || !('format' in raw) || raw.format !== 'repopilot.replay/1')
     throw Error('Incompatible replay format');
-  return payload.parse(raw);
+  const parsed = payload.safeParse(raw);
+  if (!parsed.success) {
+    const field = parsed.error.issues[0]?.path[0];
+    throw Error(
+      'Incompatible replay ' + (field === 'identity' ? 'identity' : field === 'seed' ? 'seed' : 'input'),
+    );
+  }
+  return parsed.data;
 }
 export async function safeIdentity(ident: Payload['identity']) {
   return {
@@ -77,28 +73,8 @@ export async function safeIdentity(ident: Payload['identity']) {
     revision: 'withheld',
   };
 }
-export async function identify<T>(s: Suite<T>) {
-  return identity.parse({
-    suite: s.id,
-    version: s.version,
-    adapter: s.adapter,
-    revision: s.revision,
-    fixture: await digest([s.rows, s.target, s.replacement, s.missingKeys]),
-    contract: await digest([
-      s.oracleVersion,
-      s.independent,
-      s.fixedContext,
-      s.stable,
-      s.unordered,
-      s.duplicates,
-      s.instrumentation,
-      s.assessCost ?? true,
-      s.nullPolicy ?? 'distinct',
-      'cold-window/1',
-    ]),
-  });
-}
 export async function replay<T>(s: Suite<T>, raw: unknown, compare = false) {
+  s = snapshotSuite(s);
   const p = payload.parse(raw),
     current = await identify(s);
   for (const key of Object.keys(current) as (keyof typeof current)[]) {
@@ -108,6 +84,8 @@ export async function replay<T>(s: Suite<T>, raw: unknown, compare = false) {
   return investigate(s, validate(s, p.input), 0);
 }
 export async function reproduction<T>(s: Suite<T>, input: Case, seed: number): Promise<Payload> {
+  s = snapshotSuite(s);
+  input = caseSchema.parse(input);
   return payload.parse({ format: 'repopilot.replay/1', identity: await identify(s), input, seed });
 }
 /** Export only the explicitly selected witness. Trusted custom suites use local, opt-in projection export. */
@@ -117,6 +95,9 @@ export async function report<T>(
   seed: number,
   origin: Report['origin'] = 'pseudonymous',
 ): Promise<Report> {
+  s = snapshotSuite(s);
+  const ident = await identify(s);
+  if (!same(run.identity, ident)) throw Error('Incompatible run identity');
   const { input, worlds } = run.reduced;
   if (origin === 'pseudonymous') {
     const keys = new Map<Key, string>(),
@@ -142,7 +123,7 @@ export async function report<T>(
     const safeInput = {
       ...input,
       delivery: input.delivery.map(key),
-      slots: input.slots.map((s) => ({ ...s, key: key(s.key) })),
+      slots: input.slots.map((s, id) => ({ id, key: key(s.key) })),
     };
     const safeWorlds = worlds.map((w) => ({
       ...w,
@@ -151,7 +132,7 @@ export async function report<T>(
       dispatches: w.dispatches.map((d) => d.map(key)),
       reads: w.reads.map((r) => ({ keys: r.keys.map(key), returned: r.returned.map(key) })),
     }));
-    const ident = await identify(s);
+
     return reportSchema.parse({
       environment: environmentInfo(),
       format: 'repopilot.observation/1',
@@ -168,7 +149,7 @@ export async function report<T>(
     environment: environmentInfo(),
     format: 'repopilot.observation/1',
     origin,
-    identity: await identify(s),
+    identity: ident,
     target: s.target,
     seed,
     trace: { input, worlds },
@@ -229,6 +210,11 @@ export function importReport(text: string): Report {
     )
       throw Error('Invalid delivery trace');
   }
+  if (
+    r.comparedFrom &&
+    (['suite', 'version', 'fixture', 'contract'] as const).some((k) => r.comparedFrom![k] !== r.identity[k])
+  )
+    throw Error('Incompatible comparison ancestry');
   const observed = assess(input, worlds, r.target);
   if (!r.stable && observed.overall !== 'fail') throw Error('Invalid instability claim');
   if ((r.stable ? observed.overall : 'inconclusive') !== r.summary)

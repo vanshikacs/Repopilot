@@ -47,9 +47,13 @@ export function conference(
 }
 export function example<T>(s: Suite<T>, size = 2, ordered = false): Case {
   const delivery = s.rows.map((r) => r.key);
-  if (!ordered) [delivery[0], delivery[1]] = [delivery[1], delivery[0]];
+  if (!ordered && delivery.length >= 2) [delivery[0], delivery[1]] = [delivery[1], delivery[0]];
+  const slots = s.rows.map((r, id) => ({ id, key: r.key })).slice(0, size);
+  const targetIndex = s.rows.findIndex((r) => r.key === s.target);
+  if (slots.length && targetIndex >= 0 && !slots.some((x) => x.key === s.target))
+    slots[slots.length - 1] = { key: s.target, id: targetIndex };
   return {
-    slots: s.rows.slice(0, size).map((r, id) => ({ id, key: r.key })),
+    slots,
     delivery,
     cache: true,
     limit: null,

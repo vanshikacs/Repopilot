@@ -1,4 +1,6 @@
-# Local release verification
+# Historical verification at 9fe8f31
+
+The following ledger records the original implementation claims and measurements. See the [independent audit and corrected results](AUDIT.md) for reproduced results, counterexamples and the current gate verdicts.
 
 Development branch `dev/lookup-verification` began at `c63fa36`. The checkout was clean and main tracked origin/main. The original suite passed 201 server and 20 web tests. Type checking and production builds passed before the changes. The unpatched fixture reproduced its intended failure (8/9). The initial Playwright startup failed inside tsx on Windows user lookup. Browser verification now serves the built application and the real API with an explicit keyless configuration in the test process.
 

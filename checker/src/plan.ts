@@ -1,6 +1,6 @@
 import { reproduction } from './evidence.js';
 import type { Case, Key, Suite, Status } from './model.js';
-import { verdict } from './model.js';
+import { verdict, snapshotSuite } from './model.js';
 import { investigate, validate, ExecutionError } from './engine.js';
 export function shuffle<T>(list: readonly T[], seed: number): T[] {
   const items = [...list];
@@ -28,7 +28,7 @@ export function plan<T>(s: Suite<T>, seed = 1, count = 8): Case[] {
     make([]),
     ...keys.map((k) => make([k])),
     make(keys),
-    make([...keys].reverse()),
+    { ...make(keys), slots: [...base].reverse() },
     make([...keys, ...s.missingKeys].slice(0, 64)),
   ];
   const omitted = s.missingKeys.filter((k) => !cases.some((c) => c.slots.some((slot) => slot.key === k)));
@@ -64,7 +64,12 @@ export async function check<T>(
     maxMs?: number;
   } = {},
 ) {
-  const cases = [...(options.fixedCases ?? []), ...(options.cases ?? plan(s, options.seed, options.count))];
+  const startedAt = performance.now();
+  s = snapshotSuite(s);
+  const cases = structuredClone([
+    ...(options.fixedCases ?? []),
+    ...(options.cases ?? plan(s, options.seed, options.count)),
+  ]);
   if (cases.length > 150) throw Error('Plan limit');
   const details: { index: number; behaviour: Status; cost: Status; overall: Status; reason?: string }[] = [];
   const coverage = {
@@ -81,11 +86,20 @@ export async function check<T>(
   const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
   let overall: Status = 'pass';
   let failure: Awaited<ReturnType<typeof investigate>> | undefined;
+  let partialFailure:
+    | {
+        index: number;
+        input: Case;
+        stage: ExecutionError['stage'];
+        observation: NonNullable<ExecutionError['confirmed']>;
+        evidence: ExecutionError['witness'];
+      }
+    | undefined;
   const reasons: string[] = [];
-  const deadline = Date.now() + maxMs;
+  const deadline = startedAt + maxMs;
   let checkedPair = false;
   for (const c of cases) {
-    if (Date.now() >= deadline || options.signal?.aborted) {
+    if (performance.now() >= deadline || signal.aborted) {
       reasons.push('Interrupted plan');
       coverage.interrupted++;
       break;
@@ -107,6 +121,17 @@ export async function check<T>(
     }
     try {
       const r = await investigate(s, c, failure ? 0 : options.attempts, signal);
+      if (performance.now() >= deadline || signal.aborted) {
+        reasons.push('Case exceeded plan deadline or was interrupted');
+        details.push({
+          index: coverage.attempted - 1,
+          behaviour: 'inconclusive',
+          cost: 'inconclusive',
+          overall: 'inconclusive',
+        });
+        coverage.interrupted++;
+        break;
+      }
       details.push({
         index: coverage.attempted - 1,
         behaviour: r.stable ? r.reduced.behaviour : 'inconclusive',
@@ -119,13 +144,23 @@ export async function check<T>(
       if (!failure && r.overall === 'fail') failure = r;
       overall = verdict(overall, r.overall);
     } catch (e) {
-      overall = verdict(overall, signal.aborted ? 'inconclusive' : 'error');
+      const finding = e instanceof ExecutionError ? e.confirmed : undefined;
+      const status = finding ? 'fail' : signal.aborted ? 'inconclusive' : 'error';
+      if (e instanceof ExecutionError && finding && !partialFailure)
+        partialFailure = {
+          index: coverage.attempted - 1,
+          input: c,
+          stage: e.stage,
+          observation: finding,
+          evidence: e.witness,
+        };
+      overall = verdict(overall, status);
       reasons.push(e instanceof ExecutionError ? e.message : 'Execution failure or interruption');
       details.push({
         index: coverage.attempted - 1,
-        behaviour: signal.aborted ? 'inconclusive' : 'error',
-        cost: e instanceof ExecutionError && e.measured > e.allowed ? 'fail' : 'unassessed',
-        overall: signal.aborted ? 'inconclusive' : 'error',
+        behaviour: finding?.behaviour ?? (signal.aborted ? 'inconclusive' : 'error'),
+        cost: finding?.cost ?? 'unassessed',
+        overall: status,
       });
       coverage.interrupted++;
       if (signal.aborted) break;
@@ -137,6 +172,7 @@ export async function check<T>(
     reasons.push('Required pair or plan incomplete');
   }
   const seed = options.seed ?? 1;
-  const replay = failure ? await reproduction(s, failure.reduced.input, seed) : undefined;
-  return { version: 1, seed, overall, coverage, reasons, failure, replay, cases, details };
+  const witness = failure?.reduced.input ?? partialFailure?.input;
+  const replay = witness ? await reproduction(s, witness, seed) : undefined;
+  return { version: 1, seed, overall, coverage, reasons, failure, partialFailure, replay, cases, details };
 }
